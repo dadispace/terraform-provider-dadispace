@@ -21,18 +21,21 @@ builds:
     binary: "{{ .ProjectName }}_v{{ .Version }}"
 
 archives:
-  - formats:
+  - id: provider-zip
+    formats:
       - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
   algorithm: sha256
+  # The Terraform Registry requires SHA256SUMS to list only the provider zips
+  # and the manifest; SBOMs and the public key are separate release assets.
+  ids:
+    - provider-zip
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
-    - glob: release-keys/dadispace-provider-release.asc
-      name_template: "{{ .ProjectName }}_{{ .Version }}_release-public-key.asc"
 
 signs:
   - artifacts: checksum
@@ -55,3 +58,8 @@ sboms:
     artifacts: archive
     documents:
       - "{{ .ArtifactName }}.spdx.json"
+
+release:
+  extra_files:
+    - glob: release-keys/dadispace-provider-release.asc
+      name_template: "{{ .ProjectName }}_{{ .Version }}_release-public-key.asc"

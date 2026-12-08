@@ -6,6 +6,12 @@
 All user-visible provider changes are recorded here. Releases follow Semantic
 Versioning and never reuse a published tag or asset name.
 
+## 0.1.1 (2026-12-08)
+
+- Release packaging: `SHA256SUMS` lists only the provider archives and the
+  registry manifest, as the Terraform Registry requires. SBOMs and the release
+  public key remain separate release assets. No provider behavior change.
+
 ## 0.1.0 (2026-12-08)
 
 First public release, published on the Terraform Registry as **Beta**
