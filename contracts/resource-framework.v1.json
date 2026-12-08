@@ -1,0 +1,3643 @@
+{
+  "api_version": "cloud.dadispace.com/resource-framework/v1",
+  "resources": [
+    {
+      "family": "alert_rule",
+      "kind": "alert_rule",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "alert_rule"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/observe/alert-rules",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "app",
+      "kind": "application",
+      "space": "appspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "application_cpu",
+        "application_memory"
+      ],
+      "quota_dimensions": [
+        "applications",
+        "vcpu",
+        "memory_bytes"
+      ],
+      "permission_families": [
+        "app"
+      ],
+      "deletion_phase": "apps",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/applications",
+      "yaml_kind": "Application",
+      "terraform_type": "application",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.sourceType",
+          "label": "Source type",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.image",
+          "label": "Image",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.tag",
+          "label": "Tag",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.gitRepo",
+          "label": "Git repo",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.gitRef",
+          "label": "Git ref",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.buildMethod",
+          "label": "Build method",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.builder",
+          "label": "Builder",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.buildpacks",
+          "label": "Buildpacks",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.buildEnv",
+          "label": "Build env",
+          "input": "object",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.digest",
+          "label": "Digest",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.command",
+          "label": "Command",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.replicas",
+          "label": "Replicas",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.ports",
+          "label": "Ports",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "container",
+                  "label": "Container",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "protocol",
+                  "label": "Protocol",
+                  "required": false,
+                  "options": [
+                    "tcp",
+                    "udp"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "scheme",
+                  "label": "Scheme",
+                  "required": false,
+                  "options": [
+                    "http",
+                    "https"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "externalAccess",
+                  "label": "External access",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "boolean"
+                  }
+                },
+                {
+                  "key": "publish",
+                  "label": "Publish",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "boolean"
+                  }
+                },
+                {
+                  "key": "hostPort",
+                  "label": "Host port",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.env",
+          "label": "Env",
+          "input": "object",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.secretEnv",
+          "label": "Secret env",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.secretBindings",
+          "label": "Secret bindings",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "environment",
+                  "label": "Environment",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "secret",
+                  "label": "Secret",
+                  "required": true,
+                  "options_source": "graph.Secret",
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.mounts",
+          "label": "Mounts",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "volume",
+                  "label": "Volume",
+                  "required": true,
+                  "options_source": "graph.Volume|BlockVolume",
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "path",
+                  "label": "Path",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "readOnly",
+                  "label": "Read only",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "boolean"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.resources",
+          "label": "Resources",
+          "input": "object",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "object",
+            "fields": [
+              {
+                "key": "memory",
+                "label": "Memory",
+                "required": false,
+                "shape": {
+                  "kind": "scalar",
+                  "input": "string"
+                }
+              },
+              {
+                "key": "cpu",
+                "label": "C p u",
+                "required": false,
+                "shape": {
+                  "kind": "scalar",
+                  "input": "string"
+                }
+              },
+              {
+                "key": "gpu",
+                "label": "G p u",
+                "required": false,
+                "shape": {
+                  "kind": "scalar",
+                  "input": "integer"
+                }
+              },
+              {
+                "key": "gpuKind",
+                "label": "G p u kind",
+                "required": false,
+                "shape": {
+                  "kind": "scalar",
+                  "input": "string"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "spec.containerLabels",
+          "label": "Container labels",
+          "input": "object",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.stack",
+          "label": "Stack",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.Stack"
+        },
+        {
+          "path": "spec.externalLabel",
+          "label": "External label",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "audit",
+      "kind": "audit_event",
+      "space": "iamspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "audit"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/audit/logs",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "autoscaling_policy",
+      "kind": "autoscaling_policy",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "app",
+        "compute"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/autoscaling/policies",
+      "yaml_kind": "AutoscalingPolicy",
+      "terraform_type": "autoscaling_policy",
+      "labels": false,
+      "protection": false,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.targetKind",
+          "label": "Target kind",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options": [
+            "application",
+            "compute_instance",
+            "compute_instance_group"
+          ]
+        },
+        {
+          "path": "spec.target",
+          "label": "Target",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.Application|ComputeInstance|ComputeInstanceGroup"
+        },
+        {
+          "path": "spec.scaleMode",
+          "label": "Scale mode",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "path": "spec.metric",
+          "label": "Metric",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options": [
+            "cpu_utilization",
+            "memory_utilization"
+          ]
+        },
+        {
+          "path": "spec.targetBPS",
+          "label": "Target b p s",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.minCapacity",
+          "label": "Min capacity",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.maxCapacity",
+          "label": "Max capacity",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.minProfileCode",
+          "label": "Min profile code",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.maxProfileCode",
+          "label": "Max profile code",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.maxMonthlyAmountMicros",
+          "label": "Max monthly amount micros",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.evaluationWindowSeconds",
+          "label": "Evaluation window seconds",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.scaleOutCooldownSeconds",
+          "label": "Scale out cooldown seconds",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.scaleInCooldownSeconds",
+          "label": "Scale in cooldown seconds",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.warmupSeconds",
+          "label": "Warmup seconds",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.scaleInStabilizationSeconds",
+          "label": "Scale in stabilization seconds",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.enabled",
+          "label": "Enabled",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "backup",
+      "kind": "protection_point",
+      "space": "storagespace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "backup_storage"
+      ],
+      "quota_dimensions": [
+        "backup_bytes"
+      ],
+      "permission_families": [
+        "backup"
+      ],
+      "deletion_phase": "protection",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/data/backups",
+      "terraform_type": "volume_snapshot",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "certificate",
+      "kind": "certificate",
+      "space": "securityspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "certificate"
+      ],
+      "deletion_phase": "security",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/certificates",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "compute",
+      "kind": "instance",
+      "space": "computespace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "instance",
+        "root_disk"
+      ],
+      "quota_dimensions": [
+        "compute_instances",
+        "vcpu",
+        "memory_bytes",
+        "storage_bytes"
+      ],
+      "permission_families": [
+        "compute"
+      ],
+      "deletion_phase": "compute",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/compute/instances",
+      "yaml_kind": "ComputeInstance",
+      "terraform_type": "compute_instance",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.volumeIDs",
+          "label": "Volume i ds",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.capacityModel",
+          "label": "Capacity model",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.commercialReservationID",
+          "label": "Commercial reservation i d",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.zone",
+          "label": "Zone",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.machineType",
+          "label": "Machine type",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "computespace.machine_types"
+        },
+        {
+          "path": "spec.image",
+          "label": "Image",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "computespace.images"
+        },
+        {
+          "path": "spec.rootDiskMiB",
+          "label": "Root disk mi b",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.sshKey",
+          "label": "S s h key",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.subnet",
+          "label": "Subnet",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.publicEndpoint",
+          "label": "Public endpoint",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "compute_instance_group",
+      "kind": "compute_instance_group",
+      "space": "computespace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "instance",
+        "root_disk"
+      ],
+      "quota_dimensions": [
+        "compute_instances",
+        "compute_vcpus",
+        "compute_memory_mib",
+        "storage_bytes"
+      ],
+      "permission_families": [
+        "compute"
+      ],
+      "deletion_phase": "compute",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/compute/instance-groups",
+      "yaml_kind": "ComputeInstanceGroup",
+      "terraform_type": "compute_instance_group",
+      "labels": false,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.launchTemplate",
+          "label": "Launch template",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.ComputeLaunchTemplate"
+        },
+        {
+          "path": "spec.minSize",
+          "label": "Min size",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.maxSize",
+          "label": "Max size",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.desiredSize",
+          "label": "Desired size",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "compute_launch_template",
+      "kind": "compute_launch_template",
+      "space": "computespace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "compute"
+      ],
+      "deletion_phase": "compute",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/compute/launch-templates",
+      "yaml_kind": "ComputeLaunchTemplate",
+      "terraform_type": "compute_launch_template",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.zone",
+          "label": "Zone",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.machineType",
+          "label": "Machine type",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "computespace.machine_types"
+        },
+        {
+          "path": "spec.image",
+          "label": "Image",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "computespace.images"
+        },
+        {
+          "path": "spec.rootDiskMiB",
+          "label": "Root disk mi b",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.sshKey",
+          "label": "S s h key",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "computespace.ssh_keys"
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.VirtualNetwork"
+        },
+        {
+          "path": "spec.subnet",
+          "label": "Subnet",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.Subnet"
+        },
+        {
+          "path": "spec.securityGroups",
+          "label": "Security groups",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.SecurityGroup",
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.userData",
+          "label": "User data",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.publicEndpoint",
+          "label": "Public endpoint",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "container",
+      "kind": "cluster",
+      "space": "containerspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "cluster_node",
+        "registry_storage"
+      ],
+      "quota_dimensions": [
+        "container_clusters",
+        "container_nodes",
+        "vcpu",
+        "memory_bytes",
+        "registry_storage_bytes"
+      ],
+      "permission_families": [
+        "container"
+      ],
+      "deletion_phase": "containers",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/kubernetes/clusters",
+      "yaml_kind": "ContainerCluster",
+      "terraform_type": "kubernetes_cluster",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.version",
+          "label": "Version",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "containerspace.versions"
+        },
+        {
+          "path": "spec.availableTo",
+          "label": "Available to",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.availableEnvironments",
+          "label": "Available environments",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.nodePools",
+          "label": "Node pools",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Name",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "machineType",
+                  "label": "Machine type",
+                  "required": true,
+                  "options_source": "containerspace.machine_types",
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "desiredNodes",
+                  "label": "Desired nodes",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "minNodes",
+                  "label": "Min nodes",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "maxNodes",
+                  "label": "Max nodes",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "zones",
+                  "label": "Zones",
+                  "required": false,
+                  "options_source": "containerspace.zones",
+                  "shape": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "scalar",
+                      "input": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "database",
+      "kind": "database",
+      "space": "dataspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "database_node",
+        "database_storage"
+      ],
+      "quota_dimensions": [
+        "databases",
+        "database_instances",
+        "storage_bytes"
+      ],
+      "permission_families": [
+        "database"
+      ],
+      "deletion_phase": "dataspace",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/data/databases",
+      "yaml_kind": "ManagedDatabase",
+      "terraform_type": "managed_database",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.engine",
+          "label": "Engine",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "dataspace.engines"
+        },
+        {
+          "path": "spec.version",
+          "label": "Version",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "dataspace.versions"
+        },
+        {
+          "path": "spec.class",
+          "label": "Class",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "dataspace.classes"
+        },
+        {
+          "path": "spec.instances",
+          "label": "Instances",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.storageGiB",
+          "label": "Storage gi b",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "dns_record",
+      "kind": "dns_record",
+      "space": "domainspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "domain"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/dns-records",
+      "yaml_kind": "DNSRecord",
+      "terraform_type": "dns_record",
+      "labels": false,
+      "protection": false,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.domain",
+          "label": "Domain",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.Domain"
+        },
+        {
+          "path": "spec.name",
+          "label": "Name",
+          "input": "string",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.type",
+          "label": "Type",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options": [
+            "A",
+            "AAAA",
+            "CNAME",
+            "TXT"
+          ]
+        },
+        {
+          "path": "spec.value",
+          "label": "Value",
+          "input": "string",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.ttlSeconds",
+          "label": "T t l seconds",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "domain",
+      "kind": "domain",
+      "space": "domainspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "domain"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/domains",
+      "yaml_kind": "Domain",
+      "terraform_type": "domain",
+      "labels": false,
+      "protection": false,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.tls",
+          "label": "T l s",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "acme",
+            "custom"
+          ]
+        },
+        {
+          "path": "spec.wildcard",
+          "label": "Wildcard",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "endpoint_service",
+      "kind": "endpoint_service",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "quota_dimensions": [
+        "private_endpoints"
+      ],
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/endpoint-services",
+      "yaml_kind": "EndpointService",
+      "terraform_type": "endpoint_service",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.description",
+          "label": "Description",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.backendLoadBalancer",
+          "label": "Backend load balancer",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.LoadBalancer"
+        },
+        {
+          "path": "spec.portMappings",
+          "label": "Port mappings",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "protocol",
+                  "label": "Protocol",
+                  "required": true,
+                  "options": [
+                    "tcp"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "frontendPort",
+                  "label": "Frontend port",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "backendPort",
+                  "label": "Backend port",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.acceptanceRequired",
+          "label": "Acceptance required",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.allowedConsumers",
+          "label": "Allowed consumers",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "type",
+                  "label": "Type",
+                  "required": true,
+                  "options": [
+                    "organization",
+                    "project"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "id",
+                  "label": "I d",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "environment",
+      "kind": "environment",
+      "space": "project",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "environment"
+      ],
+      "deletion_phase": "devops",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/environments",
+      "yaml_kind": "Environment",
+      "terraform_type": "environment",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.type",
+          "label": "Type",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "production",
+            "pre_production",
+            "development",
+            "testing",
+            "preview",
+            "sandbox",
+            "custom"
+          ]
+        },
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.description",
+          "label": "Description",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.rank",
+          "label": "Rank",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.requiredApprovals",
+          "label": "Required approvals",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.gitSource",
+          "label": "Git source",
+          "input": "string",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "event",
+      "kind": "event",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "event"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/events",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "function",
+      "kind": "function",
+      "space": "functionspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "function_execution"
+      ],
+      "quota_dimensions": [
+        "functions",
+        "function_concurrency"
+      ],
+      "permission_families": [
+        "function"
+      ],
+      "deletion_phase": "functionspace",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/functions",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "git_repository",
+      "kind": "git_repository",
+      "space": "devopsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "git_repository"
+      ],
+      "deletion_phase": "devops",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/git-repositories",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "gitops",
+      "kind": "gitops_source",
+      "space": "devopsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "gitops"
+      ],
+      "deletion_phase": "devops",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/gitops",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "iam_audit",
+      "kind": "iam_audit_event",
+      "space": "iamspace",
+      "scope": "organization",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "iam"
+      ],
+      "api_collection_path": "/api/v1/admin/organizations/{organization}/iam/audit",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "incident",
+      "kind": "incident",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "incident"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/ops/incidents",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "infrastructure",
+      "kind": "infrastructure_as_code",
+      "space": "infraspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "infrastructure"
+      ],
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "load_balancer",
+      "kind": "load_balancer",
+      "space": "loadbalancerspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "load_balancer"
+      ],
+      "quota_dimensions": [
+        "load_balancers",
+        "public_endpoints"
+      ],
+      "permission_families": [
+        "load_balancer"
+      ],
+      "deletion_phase": "traffic",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/load-balancers",
+      "yaml_kind": "LoadBalancer",
+      "terraform_type": "load_balancer",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.mode",
+          "label": "Mode",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options": [
+            "application",
+            "network"
+          ]
+        },
+        {
+          "path": "spec.exposure",
+          "label": "Exposure",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "public",
+            "private"
+          ]
+        },
+        {
+          "path": "spec.ipFamily",
+          "label": "I p family",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "automatic",
+            "ipv4",
+            "ipv6",
+            "dual_stack"
+          ]
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.VirtualNetwork"
+        },
+        {
+          "path": "spec.listeners",
+          "label": "Listeners",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Name",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "protocol",
+                  "label": "Protocol",
+                  "required": true,
+                  "options": [
+                    "http",
+                    "https",
+                    "tcp",
+                    "udp",
+                    "tls"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "port",
+                  "label": "Port",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "domain",
+                  "label": "Domain",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "hostnames",
+                  "label": "Hostnames",
+                  "required": false,
+                  "shape": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "scalar",
+                      "input": "string"
+                    }
+                  }
+                },
+                {
+                  "key": "certificate",
+                  "label": "Certificate",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "managedHTTPS",
+                  "label": "Managed h t t p s",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "boolean"
+                  }
+                },
+                {
+                  "key": "defaultTargetGroup",
+                  "label": "Default target group",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "applicationRules",
+                  "label": "Application rules",
+                  "required": false,
+                  "shape": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "object",
+                      "fields": [
+                        {
+                          "key": "hosts",
+                          "label": "Hosts",
+                          "required": false,
+                          "shape": {
+                            "kind": "list",
+                            "item": {
+                              "kind": "scalar",
+                              "input": "string"
+                            }
+                          }
+                        },
+                        {
+                          "key": "pathPrefix",
+                          "label": "Path prefix",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "string"
+                          }
+                        },
+                        {
+                          "key": "methods",
+                          "label": "Methods",
+                          "required": false,
+                          "shape": {
+                            "kind": "list",
+                            "item": {
+                              "kind": "scalar",
+                              "input": "string"
+                            }
+                          }
+                        },
+                        {
+                          "key": "targetGroup",
+                          "label": "Target group",
+                          "required": true,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "string"
+                          }
+                        },
+                        {
+                          "key": "weight",
+                          "label": "Weight",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "integer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.targetGroups",
+          "label": "Target groups",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Name",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "protocol",
+                  "label": "Protocol",
+                  "required": true,
+                  "options": [
+                    "http",
+                    "https",
+                    "tcp",
+                    "udp",
+                    "tls"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "port",
+                  "label": "Port",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "targets",
+                  "label": "Targets",
+                  "required": true,
+                  "shape": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "object",
+                      "fields": [
+                        {
+                          "key": "kind",
+                          "label": "Kind",
+                          "required": true,
+                          "options": [
+                            "application",
+                            "instance",
+                            "address"
+                          ],
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "string"
+                          }
+                        },
+                        {
+                          "key": "resource",
+                          "label": "Resource",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "string"
+                          }
+                        },
+                        {
+                          "key": "address",
+                          "label": "Address",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "string"
+                          }
+                        },
+                        {
+                          "key": "port",
+                          "label": "Port",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "integer"
+                          }
+                        },
+                        {
+                          "key": "weight",
+                          "label": "Weight",
+                          "required": false,
+                          "shape": {
+                            "kind": "scalar",
+                            "input": "integer"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "healthCheck",
+                  "label": "Health check",
+                  "required": false,
+                  "shape": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "key": "protocol",
+                        "label": "Protocol",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "string"
+                        }
+                      },
+                      {
+                        "key": "port",
+                        "label": "Port",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "path",
+                        "label": "Path",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "string"
+                        }
+                      },
+                      {
+                        "key": "intervalSeconds",
+                        "label": "Interval seconds",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "timeoutSeconds",
+                        "label": "Timeout seconds",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "healthyThreshold",
+                        "label": "Healthy threshold",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "unhealthyThreshold",
+                        "label": "Unhealthy threshold",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "drainSeconds",
+                  "label": "Drain seconds",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "persistence",
+                  "label": "Persistence",
+                  "required": false,
+                  "shape": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "key": "type",
+                        "label": "Type",
+                        "required": true,
+                        "options": [
+                          "source_ip",
+                          "cookie"
+                        ],
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "string"
+                        }
+                      },
+                      {
+                        "key": "cookieName",
+                        "label": "Cookie name",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "string"
+                        }
+                      },
+                      {
+                        "key": "durationSeconds",
+                        "label": "Duration seconds",
+                        "required": false,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "maintenance",
+      "kind": "maintenance",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "maintenance"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/ops/maintenance",
+      "labels": true,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "member",
+      "kind": "project_member",
+      "space": "iamspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "member"
+      ],
+      "deletion_phase": "iam",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "nat_gateway",
+      "kind": "nat_gateway",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "network",
+      "kind": "network",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "quota_dimensions": [
+        "networks",
+        "subnets",
+        "private_endpoints"
+      ],
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/networks",
+      "yaml_kind": "VirtualNetwork",
+      "terraform_type": "network",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.availableTo",
+          "label": "Available to",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.availableEnvironments",
+          "label": "Available environments",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.addressAllocation",
+          "label": "Address allocation",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "automatic",
+            "custom"
+          ]
+        },
+        {
+          "path": "spec.ipv4CIDR",
+          "label": "I pv4 c i d r",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "network_peering",
+      "kind": "network_peering",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "notification",
+      "kind": "notification",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "notification"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/notifications/channels",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "observe",
+      "kind": "telemetry",
+      "space": "observespace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "telemetry"
+      ],
+      "quota_dimensions": [
+        "metric_samples",
+        "log_bytes",
+        "trace_bytes"
+      ],
+      "permission_families": [
+        "observe"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/observe/overview",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": true
+    },
+    {
+      "family": "observe_dashboard",
+      "kind": "observe_dashboard",
+      "space": "observespace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "observe"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/observe/dashboard-library",
+      "yaml_kind": "ObserveDashboard",
+      "terraform_type": "observe_dashboard",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.description",
+          "label": "Description",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.folder",
+          "label": "Folder",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.timeRange",
+          "label": "Time range",
+          "input": "string",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.refresh",
+          "label": "Refresh",
+          "input": "string",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.panels",
+          "label": "Panels",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "uid",
+                  "label": "U i d",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "title",
+                  "label": "Title",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "description",
+                  "label": "Description",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "visual",
+                  "label": "Visual",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "signal",
+                  "label": "Signal",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "scope",
+                  "label": "Scope",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "resourceUID",
+                  "label": "Resource u i d",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "unit",
+                  "label": "Unit",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "position",
+                  "label": "Position",
+                  "required": true,
+                  "shape": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "key": "x",
+                        "label": "X",
+                        "required": true,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "y",
+                        "label": "Y",
+                        "required": true,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "w",
+                        "label": "W",
+                        "required": true,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      },
+                      {
+                        "key": "h",
+                        "label": "H",
+                        "required": true,
+                        "shape": {
+                          "kind": "scalar",
+                          "input": "integer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "options",
+                  "label": "Options",
+                  "required": false,
+                  "shape": {
+                    "kind": "map",
+                    "value": {
+                      "kind": "scalar",
+                      "input": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.variables",
+          "label": "Variables",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Name",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "label",
+                  "label": "Label",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "kind",
+                  "label": "Kind",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "options",
+                  "label": "Options",
+                  "required": false,
+                  "shape": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "scalar",
+                      "input": "string"
+                    }
+                  }
+                },
+                {
+                  "key": "default",
+                  "label": "Default",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": "operation",
+      "kind": "operation",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "operation"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/operations",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "pipeline",
+      "kind": "pipeline",
+      "space": "devopsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "pipeline"
+      ],
+      "deletion_phase": "devops",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/pipelines",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "private_endpoint",
+      "kind": "private_endpoint",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "quota_dimensions": [
+        "private_endpoints"
+      ],
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/private-endpoints",
+      "yaml_kind": "PrivateEndpoint",
+      "terraform_type": "private_endpoint",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.service",
+          "label": "Service",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.EndpointService"
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.VirtualNetwork"
+        },
+        {
+          "path": "spec.subnet",
+          "label": "Subnet",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.Subnet"
+        },
+        {
+          "path": "spec.privateIPv4",
+          "label": "Private i pv4",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.privateDNS",
+          "label": "Private d n s",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.securityGroups",
+          "label": "Security groups",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.SecurityGroup",
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "registry",
+      "kind": "registry",
+      "space": "securityspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "registry"
+      ],
+      "deletion_phase": "security",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/registry-credentials",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "release",
+      "kind": "release",
+      "space": "devopsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "release"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/releases",
+      "labels": false,
+      "protection": false,
+      "relationships": true,
+      "metrics": false
+    },
+    {
+      "family": "route",
+      "kind": "route",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "route"
+      ],
+      "deletion_phase": "traffic",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/routes",
+      "yaml_kind": "Route",
+      "terraform_type": "route",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.hosts",
+          "label": "Hosts",
+          "input": "list",
+          "required": true,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.app",
+          "label": "App",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.Application"
+        },
+        {
+          "path": "spec.port",
+          "label": "Port",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.path",
+          "label": "Path",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.tls",
+          "label": "T l s",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "acme",
+            "custom",
+            "off"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "route_table",
+      "kind": "route_table",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/route-tables",
+      "yaml_kind": "RouteTable",
+      "terraform_type": "route_table",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.description",
+          "label": "Description",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.VirtualNetwork"
+        },
+        {
+          "path": "spec.routes",
+          "label": "Routes",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "id",
+                  "label": "I d",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "destination",
+                  "label": "Destination",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "targetType",
+                  "label": "Target type",
+                  "required": true,
+                  "options": [
+                    "internet_gateway",
+                    "nat_gateway",
+                    "peering",
+                    "private_backbone"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "target",
+                  "label": "Target",
+                  "required": true,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "description",
+                  "label": "Description",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.subnets",
+          "label": "Subnets",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "options_source": "graph.Subnet",
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "runner",
+      "kind": "runner",
+      "space": "devopsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "runner"
+      ],
+      "permission_families": [
+        "runner"
+      ],
+      "deletion_phase": "devops",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/runners",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "secret",
+      "kind": "secret",
+      "space": "securityspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "secret"
+      ],
+      "deletion_phase": "security",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/secrets",
+      "yaml_kind": "Secret",
+      "terraform_type": "secret",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.value",
+          "label": "Value",
+          "input": "string",
+          "required": false,
+          "sensitive": true,
+          "editable": true
+        },
+        {
+          "path": "spec.generate",
+          "label": "Generate",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.length",
+          "label": "Length",
+          "input": "integer",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "security_event",
+      "kind": "security_event",
+      "space": "securityspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "security_event"
+      ],
+      "api_collection_path": "/api/v1/workspaces/{workspace}/security/events",
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": false
+    },
+    {
+      "family": "security_group",
+      "kind": "security_group",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "quota_dimensions": [
+        "security_groups"
+      ],
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/security-groups",
+      "yaml_kind": "SecurityGroup",
+      "terraform_type": "security_group",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.description",
+          "label": "Description",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.availableTo",
+          "label": "Available to",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.availableEnvironments",
+          "label": "Available environments",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "scalar",
+              "input": "string"
+            }
+          }
+        },
+        {
+          "path": "spec.rules",
+          "label": "Rules",
+          "input": "list",
+          "required": false,
+          "editable": true,
+          "shape": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "id",
+                  "label": "I d",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "direction",
+                  "label": "Direction",
+                  "required": true,
+                  "options": [
+                    "ingress",
+                    "egress"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "protocol",
+                  "label": "Protocol",
+                  "required": true,
+                  "options": [
+                    "tcp",
+                    "udp",
+                    "all"
+                  ],
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "fromPort",
+                  "label": "From port",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "toPort",
+                  "label": "To port",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "integer"
+                  }
+                },
+                {
+                  "key": "cidr",
+                  "label": "C i d r",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "sourceGroup",
+                  "label": "Source group",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                },
+                {
+                  "key": "description",
+                  "label": "Description",
+                  "required": false,
+                  "shape": {
+                    "kind": "scalar",
+                    "input": "string"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "slo",
+      "kind": "slo",
+      "space": "opsspace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "slo"
+      ],
+      "deletion_phase": "operations",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/ops/slos",
+      "labels": true,
+      "protection": false,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "subnet",
+      "kind": "subnet",
+      "space": "networkspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": false,
+      "quota_dimensions": [
+        "subnets"
+      ],
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "networking",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/network/subnets",
+      "yaml_kind": "Subnet",
+      "terraform_type": "subnet",
+      "labels": true,
+      "protection": true,
+      "relationships": false,
+      "metrics": false,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.network",
+          "label": "Network",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "graph.VirtualNetwork"
+        },
+        {
+          "path": "spec.public",
+          "label": "Public",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.addressAllocation",
+          "label": "Address allocation",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "automatic",
+            "custom"
+          ]
+        },
+        {
+          "path": "spec.ipv4CIDR",
+          "label": "I pv4 c i d r",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "telemetry",
+      "kind": "telemetry_ingest",
+      "space": "observespace",
+      "scope": "project",
+      "regional": false,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "telemetry"
+      ],
+      "labels": false,
+      "protection": false,
+      "relationships": false,
+      "metrics": true
+    },
+    {
+      "family": "volume",
+      "kind": "volume",
+      "space": "storagespace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": true,
+      "billable": true,
+      "pricing_kinds": [
+        "block_volume"
+      ],
+      "quota_dimensions": [
+        "volumes",
+        "storage_bytes"
+      ],
+      "permission_families": [
+        "volume"
+      ],
+      "deletion_phase": "volumes",
+      "api_collection_path": "/api/v1/workspaces/{workspace}/storage/volumes",
+      "yaml_kind": "BlockVolume",
+      "terraform_type": "block_volume",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true,
+      "inspector_fields": [
+        {
+          "path": "spec.displayName",
+          "label": "Display name",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.region",
+          "label": "Region",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "regions"
+        },
+        {
+          "path": "spec.zone",
+          "label": "Zone",
+          "input": "string",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.storageClass",
+          "label": "Storage class",
+          "input": "string",
+          "required": true,
+          "editable": true,
+          "options_source": "storagespace.classes"
+        },
+        {
+          "path": "spec.sizeGiB",
+          "label": "Size gi b",
+          "input": "integer",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.accessMode",
+          "label": "Access mode",
+          "input": "string",
+          "required": false,
+          "editable": true,
+          "options": [
+            "rwo",
+            "rwx"
+          ]
+        },
+        {
+          "path": "spec.encrypted",
+          "label": "Encrypted",
+          "input": "boolean",
+          "required": true,
+          "editable": true
+        },
+        {
+          "path": "spec.deleteOnTerminate",
+          "label": "Delete on terminate",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.deletionProtection",
+          "label": "Deletion protection",
+          "input": "boolean",
+          "required": false,
+          "editable": true
+        },
+        {
+          "path": "spec.sourceSnapshot",
+          "label": "Source snapshot",
+          "input": "string",
+          "required": false,
+          "editable": true
+        }
+      ]
+    },
+    {
+      "family": "waf_policy",
+      "kind": "waf_policy",
+      "space": "securityspace",
+      "scope": "project",
+      "regional": true,
+      "customer_visible": false,
+      "billable": false,
+      "permission_families": [
+        "network"
+      ],
+      "deletion_phase": "security",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": true
+    },
+    {
+      "family": "workspace",
+      "kind": "project",
+      "space": "project",
+      "scope": "organization",
+      "regional": false,
+      "customer_visible": true,
+      "billable": false,
+      "permission_families": [
+        "iam"
+      ],
+      "deletion_phase": "project",
+      "api_collection_path": "/api/v1/workspaces",
+      "yaml_kind": "Project",
+      "terraform_type": "project",
+      "labels": true,
+      "protection": true,
+      "relationships": true,
+      "metrics": false
+    }
+  ],
+  "creation_operations": [
+    {
+      "kind": "appspace.marketplace.install",
+      "family": "app",
+      "qualified": false
+    },
+    {
+      "kind": "computespace.instance.create",
+      "family": "compute",
+      "compensating_delete_kind": "computespace.instance.delete",
+      "qualified": true
+    },
+    {
+      "kind": "containerspace.cluster.create",
+      "family": "container",
+      "compensating_delete_kind": "containerspace.cluster.delete",
+      "qualified": true
+    },
+    {
+      "kind": "dataspace.database.backup.create",
+      "family": "backup",
+      "qualified": false
+    },
+    {
+      "kind": "dataspace.database.create",
+      "family": "database",
+      "compensating_delete_kind": "dataspace.database.delete",
+      "qualified": true
+    },
+    {
+      "kind": "dataspace.database.restore.create",
+      "family": "database",
+      "compensating_delete_kind": "dataspace.database.delete",
+      "qualified": true
+    },
+    {
+      "kind": "functionspace.function.create",
+      "family": "function",
+      "compensating_delete_kind": "functionspace.function.delete",
+      "qualified": false
+    },
+    {
+      "kind": "loadbalancerspace.load_balancer.create",
+      "family": "load_balancer",
+      "compensating_delete_kind": "loadbalancerspace.load_balancer.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.endpoint_service.create",
+      "family": "endpoint_service",
+      "compensating_delete_kind": "networkspace.endpoint_service.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.network.create",
+      "family": "network",
+      "compensating_delete_kind": "networkspace.network.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.private_endpoint.create",
+      "family": "private_endpoint",
+      "compensating_delete_kind": "networkspace.private_endpoint.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.project_foundation.create",
+      "family": "network",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.route_table.create",
+      "family": "route_table",
+      "compensating_delete_kind": "networkspace.route_table.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.security_group.create",
+      "family": "security_group",
+      "compensating_delete_kind": "networkspace.security_group.delete",
+      "qualified": false
+    },
+    {
+      "kind": "networkspace.subnet.create",
+      "family": "subnet",
+      "compensating_delete_kind": "networkspace.subnet.delete",
+      "qualified": false
+    },
+    {
+      "kind": "storagespace.snapshot.create",
+      "family": "backup",
+      "compensating_delete_kind": "storagespace.snapshot.delete",
+      "qualified": false
+    },
+    {
+      "kind": "storagespace.volume.create",
+      "family": "volume",
+      "compensating_delete_kind": "storagespace.volume.delete",
+      "qualified": true
+    }
+  ]
+}
