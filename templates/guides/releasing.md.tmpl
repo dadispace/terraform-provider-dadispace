@@ -72,65 +72,45 @@ the protected acceptance job is running.
 
 ## Release policy
 
+`.goreleaser.yml` and `.github/workflows/release.yml` follow HashiCorp's
+`terraform-provider-scaffolding-framework` templates. The only deltas are the
+protected `provider-release` environment, the DadiSpace secret names, no
+source-mutating `go mod tidy` hook, and a post-publish run of
+`scripts/validate-registry-release.sh`.
+
 1. Merge only after unit, race, lint, build, and generated-documentation checks
    pass.
-2. Run the protected **Real DadiSpace Acceptance** workflow before tagging so
-   failures are found without creating a release candidate.
-3. Choose a canonical SemVer tag such as `v1.2.3` or `v1.3.0-rc.1`.
-4. Create and push the tag. Never move or reuse a released tag.
-5. Approve the protected release job after checking its commit and acceptance
-   evidence.
-
-The tag-triggered release workflow first repeats the complete real acceptance
-suite against the exact tagged commit using the isolated
-`dadispace-acceptance` environment. The release job cannot start until that
-gate succeeds. It then:
-
-1. validates that the tag is canonical SemVer and points to the checked-out
-   commit;
-2. verifies locked modules and runs the race-enabled Go tests with
-   `-mod=readonly`;
-3. installs exact Syft, GitHub CLI, GoReleaser, Terraform, and OpenTofu
-   versions; every GitHub Action is pinned to a full commit SHA;
-4. imports the environment-scoped GPG key;
-5. asks GoReleaser to build reproducible cross-platform archives, SPDX JSON
-   SBOMs, the SHA-256 checksum, and its detached signature without publishing;
-6. verifies every archive, signature, manifest, and expected SBOM;
-7. creates network and filesystem mirror layouts from those exact archives;
-8. installs and launches the provider from the packed mirror with both
-   Terraform and OpenTofu;
-9. checks that release preparation changed no tracked source; and
-10. creates the release in the private GitHub repository.
-
-GoReleaser does not run `go mod tidy` or any other source-mutating hook. Release
-builds use the committed `go.mod` and `go.sum` in read-only mode.
+2. Build a local snapshot with the release key and validate it before tagging:
+   `goreleaser release --snapshot --clean` then
+   `./scripts/validate-registry-release.sh dist`.
+3. Choose the next canonical SemVer tag (`vX.Y.Z`); never move or reuse a
+   tag, even one whose Registry ingestion failed.
+4. Push the tag. The workflow builds, signs, publishes the GitHub release, and
+   re-validates it; the Terraform Registry ingests it through the namespace's
+   GitHub webhook (use **Resync** in the HCP Terraform public namespace only if
+   it does not).
 
 ## Artifact contract
 
-For version `1.2.3`, the private release contains:
+For version `1.2.3` the GitHub release contains exactly what the Terraform
+Registry requires (developer.hashicorp.com/terraform/registry/providers/publishing):
 
-- `terraform-provider-dadispace_1.2.3_<os>_<arch>.zip`
-- a matching `.zip.spdx.json` SPDX SBOM for each archive
-- `terraform-provider-dadispace_1.2.3_SHA256SUMS`
-- `terraform-provider-dadispace_1.2.3_SHA256SUMS.sig`
-- `terraform-provider-dadispace_1.2.3_manifest.json`
-- `terraform-provider-dadispace_1.2.3_release-public-key.asc`
-
-The supported release matrix is Darwin, FreeBSD, Linux, and Windows on AMD64
-and ARM64. Changing that matrix requires updating the expected artifact count
-and smoke-test policy in the same review.
+- `terraform-provider-dadispace_1.2.3_<os>_<arch>.zip`, each containing the
+  binary `terraform-provider-dadispace_v1.2.3` (`.exe` on Windows), for the
+  scaffolding platform matrix, which covers the Registry's recommended set;
+- `terraform-provider-dadispace_1.2.3_manifest.json` (`protocol_versions`
+  `["6.0"]`, Plugin Framework);
+- `terraform-provider-dadispace_1.2.3_SHA256SUMS` listing exactly those zips
+  and the manifest;
+- `terraform-provider-dadispace_1.2.3_SHA256SUMS.sig`, a binary detached
+  signature by the release key above.
 
 ## Failure and recovery
 
-If any build, signature, checksum, SBOM, mirror, or installation check fails,
-the workflow stops before creating the GitHub release. Fix the cause and issue
-a new SemVer tag. Never replace assets under a version that consumers may have
-locked.
-
-If publication fails after all verification, confirm that no release was
-created before rerunning. If a partial private GitHub release exists, preserve
-its evidence, delete it only through the approved release incident procedure,
-and publish a new version rather than silently replacing consumed assets.
+If the build or signing fails, no GitHub release is created; fix the cause and
+issue a new SemVer tag. If the Registry rejects an ingested release (shown in
+the HCP Terraform public namespace), leave that version and publish a new one.
+Never replace assets under a version that consumers may have locked.
 
 ## Generated documentation
 

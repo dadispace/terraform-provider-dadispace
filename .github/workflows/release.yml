@@ -1,57 +1,44 @@
 # SPDX-FileCopyrightText: 2026 DadiSpace
 # SPDX-License-Identifier: MPL-2.0
-name: release
+# Based on hashicorp/terraform-provider-scaffolding-framework release.yml.
+# Deltas: protected provider-release environment, DadiSpace secret names,
+# and a post-publish check of the Registry release criteria.
+name: Release
 
-"on":
+on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-24.04
+  goreleaser:
+    runs-on: ubuntu-latest
     environment: provider-release
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version-file: 'go.mod'
           cache: true
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
+        id: import_gpg
         with:
-          terraform_version: 1.15.8
-          terraform_wrapper: false
-      - name: Validate immutable release source
-        run: ./scripts/validate-release-tag.sh "${GITHUB_REF_NAME}"
-      - name: Verify generated documentation and tests
-        run: |
-          make generate
-          make generated-check
-          make test
-          rm -f coverage.out
-          git status --porcelain | grep . && { echo "release tree is dirty" >&2; exit 1; } || true
-      - name: Import protected signing key
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.PROVIDER_RELEASE_GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.PROVIDER_RELEASE_GPG_PASSPHRASE }}
-        run: |
-          test -n "${GPG_PRIVATE_KEY}" -a -n "${GPG_PASSPHRASE}"
-          key_file="$(mktemp)"
-          trap 'rm -f "${key_file}"' EXIT
-          printf '%s' "${GPG_PRIVATE_KEY}" > "${key_file}"
-          printf '%s' "${GPG_PASSPHRASE}" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --import "${key_file}"
-      - name: Install pinned SBOM generator
-        run: go install github.com/anchore/syft/cmd/syft@v1.49.0
-      - uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6.4.0
+          gpg_private_key: ${{ secrets.PROVIDER_RELEASE_GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.PROVIDER_RELEASE_GPG_PASSPHRASE }}
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          distribution: goreleaser
-          version: v2.12.7
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GPG_FINGERPRINT: ${{ vars.PROVIDER_RELEASE_GPG_FINGERPRINT }}
-          GPG_PASSPHRASE: ${{ secrets.PROVIDER_RELEASE_GPG_PASSPHRASE }}
+          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+      - name: Check Registry release criteria
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/validate-registry-release.sh dist --repo "${GITHUB_REPOSITORY}" --tag "${GITHUB_REF_NAME}"

@@ -1,65 +1,64 @@
+# SPDX-FileCopyrightText: 2026 DadiSpace
+# SPDX-License-Identifier: MPL-2.0
+# Based on hashicorp/terraform-provider-scaffolding-framework/.goreleaser.yml.
+# Deltas: no source-mutating go mod tidy hook; artifacts are unchanged.
+# SHA256SUMS lists only the provider zips and the
+# manifest, exactly as the Terraform Registry requires.
 version: 2
-
 builds:
-  - id: provider
-    env:
+  - env:
       - CGO_ENABLED=0
-    mod_timestamp: "{{ .CommitTimestamp }}"
+    mod_timestamp: '{{ .CommitTimestamp }}'
     flags:
       - -trimpath
-      - -mod=readonly
     ldflags:
-      - "-s -w -X main.version={{ .Version }} -X main.commit={{ .Commit }}"
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}}
     goos:
-      - darwin
       - freebsd
-      - linux
       - windows
+      - linux
+      - darwin
     goarch:
       - amd64
+      - '386'
+      - arm
       - arm64
-    binary: "{{ .ProjectName }}_v{{ .Version }}"
-
+      - s390x
+    ignore:
+      - goos: darwin
+        goarch: '386'
+      - goos: darwin
+        goarch: s390x
+      - goos: freebsd
+        goarch: s390x
+      - goos: windows
+        goarch: arm
+      - goos: windows
+        goarch: s390x
+    binary: '{{ .ProjectName }}_v{{ .Version }}'
 archives:
-  - id: provider-zip
-    formats:
+  - formats:
       - zip
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
 checksum:
-  name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
-  algorithm: sha256
-  # The Terraform Registry requires SHA256SUMS to list only the provider zips
-  # and the manifest; SBOMs and the public key are separate release assets.
-  ids:
-    - provider-zip
   extra_files:
     - glob: terraform-registry-manifest.json
-      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
-
+      name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
+  name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'
+  algorithm: sha256
 signs:
   - artifacts: checksum
-    stdin: "{{ .Env.GPG_PASSPHRASE }}"
     args:
       - --batch
-      - --pinentry-mode
-      - loopback
-      - --passphrase-fd
-      - "0"
       - --local-user
-      - "{{ .Env.GPG_FINGERPRINT }}"
+      - '{{ .Env.GPG_FINGERPRINT }}'
       - --output
-      - "${signature}"
+      - ${signature}
       - --detach-sign
-      - "${artifact}"
-
-sboms:
-  - id: provider-archives
-    artifacts: archive
-    documents:
-      - "{{ .ArtifactName }}.spdx.json"
-
+      - ${artifact}
 release:
   extra_files:
-    - glob: release-keys/dadispace-provider-release.asc
-      name_template: "{{ .ProjectName }}_{{ .Version }}_release-public-key.asc"
+    - glob: terraform-registry-manifest.json
+      name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
+changelog:
+  disable: true

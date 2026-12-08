@@ -6,6 +6,13 @@
 All user-visible provider changes are recorded here. Releases follow Semantic
 Versioning and never reuse a published tag or asset name.
 
+## 0.1.2 (2026-12-08)
+
+- First version published on the Terraform Registry. Release packaging now
+  follows HashiCorp's provider scaffolding (Registry-recommended platform
+  matrix, `SHA256SUMS` of zips + manifest only, binary signature); SBOM and
+  public-key release assets are dropped. No provider behavior change.
+
 ## 0.1.1 (2026-12-08)
 
 - Release packaging: `SHA256SUMS` lists only the provider archives and the
