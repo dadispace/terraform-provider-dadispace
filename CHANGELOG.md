@@ -6,6 +6,31 @@
 All user-visible provider changes are recorded here. Releases follow Semantic
 Versioning and never reuse a published tag or asset name.
 
+## 0.2.0 (2026-12-08)
+
+Beta. Aligns the provider with current DadiSpace concepts; see the new
+"DadiSpace concepts and API parity" guide.
+
+- New resources: `dadispace_function`, `dadispace_certificate`,
+  `dadispace_git_repository`, `dadispace_registry_credential`,
+  `dadispace_runner`, `dadispace_alert_rule`, `dadispace_slo` and
+  `dadispace_notification_channel`. Credentials, private keys, webhook URLs
+  and bot tokens are write-only and never stored in state.
+- New data sources: `dadispace_function_catalog`,
+  `dadispace_application_catalog` (AppSpace profiles and `t1`/`c1`/`m1`/`r1`
+  sizes) and `dadispace_function`.
+- `dadispace_compute_instance`: add `compute_class` (`cloud` or
+  `lightweight`), `capacity_model`, `commercial_reservation_id`,
+  `initial_power_state`, `security_group_ids`, and computed
+  `private_hostname`/`public_hostname`.
+- `dadispace_application`: add `security_group_ids`.
+- `dadispace_machine_types` and `dadispace_images` expose `compute_class`.
+- Examples now create a `dadispace_environment` and pass `environment_id`,
+  select AWS-style catalog types, show cloud and lightweight Compute, and
+  include a complete Project -> Environment -> network -> instance + database
+  + Application example. Every example is checked with `terraform validate`
+  in CI.
+
 ## 0.1.2 (2026-12-08)
 
 - First version published on the Terraform Registry. Release packaging now

@@ -29,6 +29,8 @@ Verified ComputeSpace operating-system images in a region.
 Read-Only:
 
 - `architecture` (String)
+- `compute_class` (String) `cloud` or `lightweight`.
+- `default_disk_mib` (Number)
 - `distribution` (String)
 - `id` (String)
 - `min_disk_gib` (Number)

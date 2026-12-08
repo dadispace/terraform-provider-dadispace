@@ -13,6 +13,12 @@ A stateful NetworkSpace firewall policy reusable by applications and virtual mac
 ## Example Usage
 
 ```terraform
+resource "dadispace_environment" "production" {
+  project_id = var.project_id
+  name       = "production"
+  type       = "production"
+}
+
 data "dadispace_network_catalog" "selected" {
   project_id = var.project_id
   region     = var.region
@@ -20,6 +26,7 @@ data "dadispace_network_catalog" "selected" {
 
 resource "dadispace_security_group" "web" {
   project_id       = var.project_id
+  environment_id   = dadispace_environment.production.id
   region           = var.region
   catalog_revision = data.dadispace_network_catalog.selected.revision
   name             = "web-tier"
@@ -36,8 +43,7 @@ resource "dadispace_security_group" "web" {
   }]
 
   labels = {
-    environment = "production"
-    tier        = "web"
+    tier = "web"
   }
   deletion_protection = true
 }

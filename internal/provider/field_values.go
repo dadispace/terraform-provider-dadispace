@@ -5,6 +5,7 @@ package provider
 
 import (
 	"context"
+
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -14,6 +15,8 @@ func fieldType(item field) attr.Type {
 	switch item.Kind {
 	case intField:
 		return types.Int64Type
+	case floatField:
+		return types.Float64Type
 	case boolField:
 		return types.BoolType
 	case stringListField:
@@ -43,6 +46,8 @@ func nullValue(item field) attr.Value {
 	switch item.Kind {
 	case intField:
 		return types.Int64Null()
+	case floatField:
+		return types.Float64Null()
 	case boolField:
 		return types.BoolNull()
 	case stringListField:
@@ -67,6 +72,8 @@ func valueFromAPI(ctx context.Context, item field, raw any, diagnostics *diag.Di
 	switch item.Kind {
 	case intField:
 		return types.Int64Value(asInt64(raw))
+	case floatField:
+		return types.Float64Value(asFloat64(raw))
 	case boolField:
 		return types.BoolValue(asBool(raw))
 	case stringListField:
@@ -132,6 +139,8 @@ func attrToAPI(ctx context.Context, value attr.Value, item field, diagnostics *d
 	switch item.Kind {
 	case intField:
 		return value.(types.Int64).ValueInt64()
+	case floatField:
+		return value.(types.Float64).ValueFloat64()
 	case boolField:
 		return value.(types.Bool).ValueBool()
 	case stringListField:

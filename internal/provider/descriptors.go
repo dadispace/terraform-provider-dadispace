@@ -338,8 +338,15 @@ var computeDescriptor = resourceDescriptor{
 		{Name: "profile_revision", Kind: intField, Optional: true, Description: "Deprecated and ignored: ComputeSpace sizing comes from `machine_type`. Kept only so existing configurations still plan."},
 		{Name: "profile_digest", Kind: stringField, Optional: true, Description: "Deprecated and ignored: ComputeSpace sizing comes from `machine_type`. Kept only so existing configurations still plan."},
 		{Name: "zone", Kind: stringField, Optional: true, Replace: true},
-		{Name: "machine_type", Kind: stringField, Required: true},
+		{Name: "compute_class", Kind: stringField, Optional: true, Computed: true, Replace: true, Description: "`cloud` (full virtual machine, broad OS support) or `lightweight` (lower-cost signed Linux images). Must match the class of `machine_type` and `image_id` in `data.dadispace_compute_catalog`. Defaults to `cloud`."},
+		{Name: "machine_type", Kind: stringField, Required: true, Description: "Catalog machine type code such as `cloud-c1-medium` or `lightweight-m1-large` (displayed as `c1.medium`, `m1.large`). Families: `c1` compute optimized, `m1` general purpose, `r1` memory optimized."},
 		{Name: "image_id", Kind: stringField, Required: true, Replace: true},
+		{Name: "capacity_model", Kind: stringField, Optional: true, Computed: true, Replace: true, Description: "`on_demand` (default) or `reserved`."},
+		{Name: "commercial_reservation_id", Kind: stringField, Optional: true, Replace: true, Description: "Reservation used when `capacity_model` is `reserved`."},
+		{Name: "initial_power_state", Kind: stringField, Optional: true, Replace: true, Description: "`running` (default) or `stopped` at creation."},
+		{Name: "security_group_ids", Kind: stringSetField, Optional: true, Replace: true, Description: "Security groups attached at creation."},
+		{Name: "private_hostname", Kind: stringField, Computed: true},
+		{Name: "public_hostname", Kind: stringField, Computed: true},
 		{Name: "volume_ids", Kind: stringSetField, Optional: true, Computed: true, Replace: true, Description: "Independent network volumes attached before first start. Changing this set replaces the Compute; existing volume data is retained."},
 		{Name: "ssh_key_id", Kind: stringField, Optional: true, Replace: true},
 		{Name: "vpc_id", Kind: stringField, Optional: true, Replace: true},
@@ -358,7 +365,7 @@ var computeDescriptor = resourceDescriptor{
 	DeletePath: readProjectResource("/compute/instances"),
 	IDFields:   []string{"uid"},
 	CreateBody: func(values map[string]any) (map[string]any, error) {
-		body, _ := bodyOnly(values, "name", "display_name", "region", "catalog_revision", "zone", "machine_type", "image_id", "ssh_key_id", "vpc_id", "subnet_id", "root_disk_mib", "user_data", "labels")
+		body, _ := bodyOnly(values, "name", "display_name", "region", "catalog_revision", "zone", "compute_class", "machine_type", "image_id", "capacity_model", "commercial_reservation_id", "initial_power_state", "security_group_ids", "ssh_key_id", "vpc_id", "subnet_id", "root_disk_mib", "user_data", "labels")
 		if ids := asStrings(values["volume_ids"]); len(ids) > 0 {
 			body["volume_ids"], body["_volume_project"] = ids, values["project_id"]
 		}
@@ -872,7 +879,7 @@ var applicationDescriptor = resourceDescriptor{
 		{Name: "profile_code", Kind: stringField, Optional: true, Description: "AppSpace commercial profile code from `resource-limits`. Required by managed-cloud admission."},
 		{Name: "profile_revision", Kind: intField, Optional: true, Description: "Exact revision of the selected AppSpace profile."},
 		{Name: "profile_digest", Kind: stringField, Optional: true, Description: "Exact digest of the selected AppSpace profile."},
-		{Name: "size_code", Kind: stringField, Optional: true, Description: "Published AppSpace size, for example `shared-nano` or `standard-1`. Required by managed-cloud admission; CPU and memory follow the size."},
+		{Name: "size_code", Kind: stringField, Optional: true, Description: "Published AppSpace size from `resource-limits`, for example `t1.nano`, `t1.micro`, `c1.medium` or `m1.large`. Required by managed-cloud admission; CPU and memory follow the size."},
 		{Name: "source_type", Kind: stringField, Required: true, Replace: true},
 		{Name: "image", Kind: stringField, Optional: true},
 		{Name: "tag", Kind: stringField, Optional: true},
@@ -904,6 +911,7 @@ var applicationDescriptor = resourceDescriptor{
 		{Name: "gpu_count", Kind: intField, Optional: true},
 		{Name: "gpu_kind", Kind: stringField, Optional: true},
 		{Name: "replicas", Kind: intField, Optional: true},
+		{Name: "security_group_ids", Kind: stringSetField, Optional: true, Replace: true, Description: "Security groups applied to the application at creation."},
 		{Name: "metadata", Kind: stringMapField, Optional: true},
 		{Name: "healthcheck_type", Kind: stringField, Optional: true},
 		{Name: "healthcheck_http_path", Kind: stringField, Optional: true},
@@ -960,7 +968,7 @@ var applicationDescriptor = resourceDescriptor{
 		return cloudv1.ValidateApplication(cloudv1.ApplicationIntent{Name: asString(values["name"]), Region: asString(values["region"]), Image: asString(values["image"]), Tag: asString(values["tag"]), Digest: asString(values["digest"]), Replicas: replicas, Ports: ports, Environment: environment, SecretBindings: bindings})
 	},
 	CreateBody: func(values map[string]any) (map[string]any, error) {
-		body, _ := bodyOnly(values, "name", "display_name", "region", "profile_code", "profile_revision", "profile_digest", "size_code", "estimate_receipt", "estimate_option_code", "source_type", "image", "tag", "git_repo", "git_ref", "build_method", "builder", "buildpacks", "build_env", "registry_id", "git_repository_id", "stack_id", "ports", "command", "memory_bytes", "nano_cpus", "gpu_count", "gpu_kind", "replicas", "metadata", "labels", "deletion_protection", "healthcheck_type", "healthcheck_http_path", "healthcheck_port", "healthcheck_command", "healthcheck_interval_seconds", "healthcheck_timeout_seconds", "healthcheck_retries", "healthcheck_start_period_seconds")
+		body, _ := bodyOnly(values, "name", "display_name", "region", "profile_code", "profile_revision", "profile_digest", "size_code", "estimate_receipt", "estimate_option_code", "source_type", "image", "tag", "git_repo", "git_ref", "build_method", "builder", "buildpacks", "build_env", "registry_id", "git_repository_id", "stack_id", "ports", "command", "memory_bytes", "nano_cpus", "gpu_count", "gpu_kind", "replicas", "security_group_ids", "metadata", "labels", "deletion_protection", "healthcheck_type", "healthcheck_http_path", "healthcheck_port", "healthcheck_command", "healthcheck_interval_seconds", "healthcheck_timeout_seconds", "healthcheck_retries", "healthcheck_start_period_seconds")
 		applyApplicationDigest(body, values)
 		return body, nil
 	},
@@ -1387,5 +1395,13 @@ func registeredResourceDescriptors() []resourceDescriptor {
 		routeDescriptor,
 		secretDescriptor,
 		observeDashboardDescriptor,
+		functionDescriptor,
+		certificateDescriptor,
+		gitRepositoryDescriptor,
+		registryCredentialDescriptor,
+		runnerDescriptor,
+		alertRuleDescriptor,
+		sloDescriptor,
+		notificationChannelDescriptor,
 	})
 }

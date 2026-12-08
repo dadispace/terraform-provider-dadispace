@@ -48,6 +48,8 @@ func dataSourceAttribute(item field, mode string) schema.Attribute {
 	switch item.Kind {
 	case intField:
 		return schema.Int64Attribute{Required: required, Optional: optional, Computed: computed, Sensitive: item.Sensitive, MarkdownDescription: item.Description}
+	case floatField:
+		return schema.Float64Attribute{Required: required, Optional: optional, Computed: computed, Sensitive: item.Sensitive, MarkdownDescription: item.Description}
 	case boolField:
 		return schema.BoolAttribute{Required: required, Optional: optional, Computed: computed, Sensitive: item.Sensitive, MarkdownDescription: item.Description}
 	case stringListField:
@@ -313,7 +315,9 @@ var machineTypesCatalog = catalogDataSourceDescriptor{
 		{Name: "root_disk_gib", Kind: intField},
 		{Name: "root_disk_mib", Kind: intField},
 		{Name: "architecture", Kind: stringField},
-		{Name: "class", Kind: stringField},
+		{Name: "class", Kind: stringField, Description: "Family class: `compute` (c1), `general` (m1) or `memory` (r1)."},
+		{Name: "compute_class", Kind: stringField, Description: "`cloud` or `lightweight`."},
+		{Name: "cpu_allocation_class", Kind: stringField},
 	},
 }
 
@@ -330,6 +334,8 @@ var imagesCatalog = catalogDataSourceDescriptor{
 		{Name: "architecture", Kind: stringField},
 		{Name: "min_disk_gib", Kind: intField},
 		{Name: "min_disk_mib", Kind: intField},
+		{Name: "default_disk_mib", Kind: intField},
+		{Name: "compute_class", Kind: stringField, Description: "`cloud` or `lightweight`."},
 		{Name: "status", Kind: stringField},
 	},
 }
@@ -383,6 +389,12 @@ var (
 	newNetworkCatalogDataSource = newProvisioningCatalogDataSource(
 		"network_catalog", "Authoritative NetworkSpace provisioning contract for one Project and region.", "/network/catalog",
 	)
+	newApplicationCatalogDataSource = newProvisioningCatalogDataSource(
+		"application_catalog", "Authoritative AppSpace commercial profiles and sizes (`t1.nano`, `t1.micro`, `c1.*`, `m1.*`) for one Project and region. Select `size_code` and the matching profile coordinates from `catalog_json`.", "/applications/resource-limits",
+	)
+	newFunctionCatalogDataSource = newProvisioningCatalogDataSource(
+		"function_catalog", "Authoritative FunctionSpace runtimes and resource classes for one Project and region.", "/functions/catalog",
+	)
 	newLoadBalancerCatalogDataSource = newProvisioningCatalogDataSource(
 		"load_balancer_catalog", "Authoritative NetworkSpace managed-traffic capabilities for one Project and region.", "/load-balancers/catalog",
 	)
@@ -422,6 +434,9 @@ var (
 	)
 	newProjectSpaceDataSource = newLookupDataSource(
 		"project_space", "Look up a Project Space configuration.", projectSpaceDescriptor,
+	)
+	newFunctionDataSource = newLookupDataSource(
+		"function", "Look up a FunctionSpace function.", functionDescriptor,
 	)
 	newSecretDataSource = newLookupDataSource(
 		"secret", "Look up SecuritySpace secret metadata. Secret values are never returned.", secretDescriptor,

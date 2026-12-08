@@ -28,8 +28,7 @@ resource "dadispace_route_table" "private" {
   subnet_ids       = var.subnet_ids
 
   labels = {
-    environment = "production"
-    exposure    = "private"
+    exposure = "private"
   }
   deletion_protection = true
 }

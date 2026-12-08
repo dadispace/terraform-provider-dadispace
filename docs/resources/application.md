@@ -13,9 +13,22 @@ A managed AppSpace application.
 ## Example Usage
 
 ```terraform
-data "dadispace_compute_catalog" "selected" {
+resource "dadispace_environment" "production" {
+  project_id = var.project_id
+  name       = "production"
+  type       = "production"
+}
+
+data "dadispace_application_catalog" "selected" {
   project_id = var.project_id
   region     = var.region
+}
+
+locals {
+  apps = jsondecode(data.dadispace_application_catalog.selected.catalog_json)
+  # App sizes: t1.nano / t1.micro (burstable), c1.*, m1.* and r1.*.
+  size    = one([for s in local.apps.sizes : s if s.code == "t1.micro"])
+  profile = one([for p in local.apps.profiles : p if p.digest == local.size.profile_digest])
 }
 
 resource "dadispace_secret" "api_token" {
@@ -25,15 +38,21 @@ resource "dadispace_secret" "api_token" {
   description = "API token referenced by the application"
 }
 
+# Deploy an immutable image digest.
 resource "dadispace_application" "api" {
-  project_id   = var.project_id
-  name         = "api"
-  display_name = "API"
-  region       = var.region
-  source_type  = "image"
-  image        = "registry.example.com/acme/api"
-  digest       = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  replicas     = 2
+  project_id       = var.project_id
+  environment_id   = dadispace_environment.production.id
+  name             = "api"
+  display_name     = "API"
+  region           = var.region
+  size_code        = local.size.code
+  profile_code     = local.profile.code
+  profile_revision = local.profile.revision
+  profile_digest   = local.profile.digest
+  source_type      = "image"
+  image            = "registry.example.com/acme/api"
+  digest           = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  replicas         = 2
 
   ports = [{
     container_port = 8080
@@ -44,6 +63,34 @@ resource "dadispace_application" "api" {
   secret_bindings = [{
     environment = "API_TOKEN"
     secret      = dadispace_secret.api_token.name
+  }]
+}
+
+# Build from Git with buildpacks through a connected repository.
+resource "dadispace_git_repository" "web" {
+  project_id = var.project_id
+  name       = "web"
+  url        = "https://github.com/acme/web.git"
+  auth_type  = "public"
+}
+
+resource "dadispace_application" "web" {
+  project_id        = var.project_id
+  environment_id    = dadispace_environment.production.id
+  name              = "web"
+  display_name      = "Web"
+  region            = var.region
+  size_code         = local.size.code
+  profile_code      = local.profile.code
+  profile_revision  = local.profile.revision
+  profile_digest    = local.profile.digest
+  source_type       = "git"
+  git_repository_id = dadispace_git_repository.web.id
+  git_ref           = "main"
+  build_method      = "buildpack"
+
+  ports = [{
+    container_port = 8080
   }]
 }
 ```
@@ -100,7 +147,8 @@ resource "dadispace_application" "api" {
 - `replicas` (Number)
 - `secret_bindings` (Attributes List) Environment keys bound to Project-scoped Secret names. State contains references only; secret values never enter Terraform. (see [below for nested schema](#nestedatt--secret_bindings))
 - `secret_environment` (Map of String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only secret application environment variables. Values never enter Terraform state.
-- `size_code` (String) Published AppSpace size, for example `shared-nano` or `standard-1`. Required by managed-cloud admission; CPU and memory follow the size.
+- `security_group_ids` (Set of String) Security groups applied to the application at creation.
+- `size_code` (String) Published AppSpace size from `resource-limits`, for example `t1.nano`, `t1.micro`, `c1.medium` or `m1.large`. Required by managed-cloud admission; CPU and memory follow the size.
 - `stack_id` (Number)
 - `tag` (String)
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))

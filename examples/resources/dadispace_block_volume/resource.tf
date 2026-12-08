@@ -1,3 +1,9 @@
+resource "dadispace_environment" "production" {
+  project_id = var.project_id
+  name       = "production"
+  type       = "production"
+}
+
 data "dadispace_storage_catalog" "selected" {
   project_id = var.project_id
   region     = var.region
@@ -9,6 +15,7 @@ locals {
 
 resource "dadispace_block_volume" "data" {
   project_id       = var.project_id
+  environment_id   = dadispace_environment.production.id
   region           = var.region
   catalog_revision = data.dadispace_storage_catalog.selected.revision
   name             = "application-data"
@@ -18,7 +25,7 @@ resource "dadispace_block_volume" "data" {
   access_mode      = local.storage_catalog.defaults.access_mode
   encrypted        = true
   labels = {
-    environment = "production"
+    service = "api"
   }
   deletion_protection = true
 }

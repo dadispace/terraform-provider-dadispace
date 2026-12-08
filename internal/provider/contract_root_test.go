@@ -31,3 +31,21 @@ func fileExists(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && !info.IsDir()
 }
+
+// optionalContractRoot finds a monorepo-only input; the exported public
+// repository does not contain it.
+func optionalContractRoot(relative string) (string, bool) {
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		return "", false
+	}
+	for candidate := filepath.Dir(source); ; candidate = filepath.Dir(candidate) {
+		if fileExists(filepath.Join(candidate, relative)) {
+			return candidate, true
+		}
+		parent := filepath.Dir(candidate)
+		if parent == candidate {
+			return "", false
+		}
+	}
+}

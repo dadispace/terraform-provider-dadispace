@@ -28,6 +28,7 @@ const (
 	objectListField
 	objectField
 	stringSetField
+	floatField
 )
 
 type field struct {
@@ -92,6 +93,12 @@ func readAttributes(ctx context.Context, source attributeSource, fields []field,
 			diagnostics.Append(source.GetAttribute(ctx, path.Root(item.Name), &value)...)
 			if !value.IsNull() && !value.IsUnknown() {
 				result[item.apiName()] = value.ValueInt64()
+			}
+		case floatField:
+			var value types.Float64
+			diagnostics.Append(source.GetAttribute(ctx, path.Root(item.Name), &value)...)
+			if !value.IsNull() && !value.IsUnknown() {
+				result[item.apiName()] = value.ValueFloat64()
 			}
 		case boolField:
 			var value types.Bool
@@ -169,6 +176,12 @@ func readWriteOnlyConfig(ctx context.Context, config tfsdk.Config, fields []fiel
 			if !value.IsNull() && !value.IsUnknown() {
 				result[item.apiName()] = value.ValueInt64()
 			}
+		case floatField:
+			var value types.Float64
+			diagnostics.Append(config.GetAttribute(ctx, path.Root(item.Name), &value)...)
+			if !value.IsNull() && !value.IsUnknown() {
+				result[item.apiName()] = value.ValueFloat64()
+			}
 		case boolField:
 			var value types.Bool
 			diagnostics.Append(config.GetAttribute(ctx, path.Root(item.Name), &value)...)
@@ -232,6 +245,10 @@ func setPlannedState(ctx context.Context, plan tfsdk.Plan, state *tfsdk.State, f
 			var v types.Int64
 			diagnostics.Append(plan.GetAttribute(ctx, path.Root(item.Name), &v)...)
 			value = v
+		case floatField:
+			var v types.Float64
+			diagnostics.Append(plan.GetAttribute(ctx, path.Root(item.Name), &v)...)
+			value = v
 		case boolField:
 			var v types.Bool
 			diagnostics.Append(plan.GetAttribute(ctx, path.Root(item.Name), &v)...)
@@ -288,6 +305,8 @@ func setAPIState(ctx context.Context, state *tfsdk.State, fields []field, data m
 		switch item.Kind {
 		case intField:
 			value = types.Int64Value(asInt64(raw))
+		case floatField:
+			value = types.Float64Value(asFloat64(raw))
 		case boolField:
 			value = types.BoolValue(asBool(raw))
 		case stringListField:
@@ -331,6 +350,20 @@ func asInt64(value any) int64 {
 		return int64(item)
 	default:
 		var result int64
+		_, _ = fmt.Sscan(fmt.Sprint(item), &result)
+		return result
+	}
+}
+func asFloat64(value any) float64 {
+	switch item := value.(type) {
+	case float64:
+		return item
+	case int64:
+		return float64(item)
+	case int:
+		return float64(item)
+	default:
+		var result float64
 		_, _ = fmt.Sscan(fmt.Sprint(item), &result)
 		return result
 	}

@@ -185,6 +185,8 @@ func (p *dadiSpaceProvider) DataSources(context.Context) []func() datasource.Dat
 		newStorageCatalogDataSource,
 		newNetworkCatalogDataSource,
 		newLoadBalancerCatalogDataSource,
+		newFunctionCatalogDataSource,
+		newApplicationCatalogDataSource,
 		newRegionsDataSource,
 		newMachineTypesDataSource,
 		newImagesDataSource,
@@ -202,6 +204,7 @@ func (p *dadiSpaceProvider) DataSources(context.Context) []func() datasource.Dat
 		newRouteDataSource,
 		newProjectSpaceDataSource,
 		newSecretDataSource,
+		newFunctionDataSource,
 	}
 }
 

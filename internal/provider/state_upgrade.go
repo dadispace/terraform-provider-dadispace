@@ -70,6 +70,10 @@ func copyFieldStateAttribute(ctx context.Context, source *tfsdk.State, target *t
 		var typed types.Int64
 		diagnostics.Append(source.GetAttribute(ctx, path.Root(item.Name), &typed)...)
 		value = typed
+	case floatField:
+		var typed types.Float64
+		diagnostics.Append(source.GetAttribute(ctx, path.Root(item.Name), &typed)...)
+		value = typed
 	case boolField:
 		var typed types.Bool
 		diagnostics.Append(source.GetAttribute(ctx, path.Root(item.Name), &typed)...)

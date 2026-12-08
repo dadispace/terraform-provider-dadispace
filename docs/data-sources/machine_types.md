@@ -29,8 +29,10 @@ Customer-facing ComputeSpace machine types in a region.
 Read-Only:
 
 - `architecture` (String)
-- `class` (String)
+- `class` (String) Family class: `compute` (c1), `general` (m1) or `memory` (r1).
 - `code` (String)
+- `compute_class` (String) `cloud` or `lightweight`.
+- `cpu_allocation_class` (String)
 - `description` (String)
 - `display_name` (String)
 - `memory_mib` (Number)

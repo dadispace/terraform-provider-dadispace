@@ -25,7 +25,10 @@ Look up a ComputeSpace instance.
 
 ### Read-Only
 
+- `capacity_model` (String) `on_demand` (default) or `reserved`.
 - `catalog_revision` (String) Immutable revision returned by the authoritative regional provisioning catalog.
+- `commercial_reservation_id` (String) Reservation used when `capacity_model` is `reserved`.
+- `compute_class` (String) `cloud` (full virtual machine, broad OS support) or `lightweight` (lower-cost signed Linux images). Must match the class of `machine_type` and `image_id` in `data.dadispace_compute_catalog`. Defaults to `cloud`.
 - `deletion_protection` (Boolean) Prevent deletion until explicitly disabled.
 - `desired_generation` (Number)
 - `display_name` (String)
@@ -33,18 +36,22 @@ Look up a ComputeSpace instance.
 - `failure_code` (String)
 - `failure_message` (String)
 - `image_id` (String)
+- `initial_power_state` (String) `running` (default) or `stopped` at creation.
 - `labels` (Map of String) Customer labels used for ownership, automation, policy, cost allocation, and search.
-- `machine_type` (String)
+- `machine_type` (String) Catalog machine type code such as `cloud-c1-medium` or `lightweight-m1-large` (displayed as `c1.medium`, `m1.large`). Families: `c1` compute optimized, `m1` general purpose, `r1` memory optimized.
 - `name` (String)
 - `observed_generation` (Number)
+- `private_hostname` (String)
 - `private_ipv4` (String)
 - `profile_code` (String) Deprecated and ignored: ComputeSpace sizing comes from `machine_type`. Kept only so existing configurations still plan.
 - `profile_digest` (String) Deprecated and ignored: ComputeSpace sizing comes from `machine_type`. Kept only so existing configurations still plan.
 - `profile_revision` (Number) Deprecated and ignored: ComputeSpace sizing comes from `machine_type`. Kept only so existing configurations still plan.
 - `public_address` (String)
+- `public_hostname` (String)
 - `public_ipv4` (Boolean)
 - `region` (String)
 - `root_disk_mib` (Number)
+- `security_group_ids` (Set of String) Security groups attached at creation.
 - `ssh_key_id` (String)
 - `status` (String) Current managed lifecycle status.
 - `subnet_id` (String)

@@ -62,7 +62,8 @@ Look up an AppSpace application.
 - `registry_id` (Number)
 - `replicas` (Number)
 - `secret_bindings` (Attributes List) Environment keys bound to Project-scoped Secret names. State contains references only; secret values never enter Terraform. (see [below for nested schema](#nestedatt--secret_bindings))
-- `size_code` (String) Published AppSpace size, for example `shared-nano` or `standard-1`. Required by managed-cloud admission; CPU and memory follow the size.
+- `security_group_ids` (Set of String) Security groups applied to the application at creation.
+- `size_code` (String) Published AppSpace size from `resource-limits`, for example `t1.nano`, `t1.micro`, `c1.medium` or `m1.large`. Required by managed-cloud admission; CPU and memory follow the size.
 - `source_type` (String)
 - `stack_id` (Number)
 - `status` (String)

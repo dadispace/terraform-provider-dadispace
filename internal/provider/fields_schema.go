@@ -6,6 +6,7 @@ package provider
 import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
@@ -33,6 +34,12 @@ func (f field) attributeForSchema(enableWriteOnly bool) schema.Attribute {
 			modifiers = append(modifiers, int64planmodifier.RequiresReplace())
 		}
 		return schema.Int64Attribute{Required: f.Required, Optional: f.Optional, Computed: computed, Sensitive: f.Sensitive, WriteOnly: writeOnly, MarkdownDescription: f.Description, PlanModifiers: modifiers}
+	case floatField:
+		var modifiers []planmodifier.Float64
+		if f.Replace {
+			modifiers = append(modifiers, float64planmodifier.RequiresReplace())
+		}
+		return schema.Float64Attribute{Required: f.Required, Optional: f.Optional, Computed: computed, Sensitive: f.Sensitive, WriteOnly: writeOnly, MarkdownDescription: f.Description, PlanModifiers: modifiers}
 	case boolField:
 		var modifiers []planmodifier.Bool
 		if f.Optional && computed && f.Replace {

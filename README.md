@@ -1,7 +1,7 @@
 # DadiSpace Terraform Provider
 
 > **Beta (0.x, pre-1.0).** Resource schemas may change between minor versions;
-> pin `version = "~> 0.1"` and review the changelog before upgrading.
+> pin `version = "~> 0.2"` and review the changelog before upgrading.
 
 Terraform Plugin Framework provider for the DadiSpace customer cloud API. The
 provider contract is expressed entirely in DadiSpace concepts:
@@ -102,7 +102,7 @@ terraform {
   required_providers {
     dadispace = {
       source  = "dadispace/dadispace"
-      version = "~> 0.1"
+      version = "~> 0.2"
     }
   }
 }
@@ -151,7 +151,7 @@ export DADISPACE_PROJECT="optional-existing-project-uid"
 export DADISPACE_ACC_REGIONAL=1
 export DADISPACE_ACC_REGION="lab-west"
 export DADISPACE_ACC_KUBERNETES_VERSION="v1.35.0"
-export DADISPACE_ACC_KUBERNETES_MACHINE_TYPE="standard-2"
+export DADISPACE_ACC_KUBERNETES_MACHINE_TYPE="m1.large"
 make testacc
 ```
 
