@@ -427,6 +427,13 @@
           "input": "boolean",
           "required": false,
           "editable": true
+        },
+        {
+          "path": "spec.publicEndpointMode",
+          "label": "Public endpoint mode",
+          "input": "string",
+          "required": false,
+          "editable": true
         }
       ]
     },

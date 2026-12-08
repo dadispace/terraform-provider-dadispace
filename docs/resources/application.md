@@ -143,6 +143,7 @@ resource "dadispace_application" "web" {
 - `profile_digest` (String) Exact digest of the selected AppSpace profile.
 - `profile_revision` (Number) Exact revision of the selected AppSpace profile.
 - `project_id` (String) Project ID or UID. Defaults to the provider's `default_project`.
+- `public_endpoint_mode` (String) Public endpoint type: `proxied` (behind Cloudflare, `<name>-<id>.dadispace.cloud`, the default where available) or `direct` (regional hostname; IPv6, IPv4 not guaranteed). It can change only while no endpoint is published; with published endpoints, republish them with the new mode, which gives every endpoint a new URL.
 - `registry_id` (Number)
 - `replicas` (Number)
 - `secret_bindings` (Attributes List) Environment keys bound to Project-scoped Secret names. State contains references only; secret values never enter Terraform. (see [below for nested schema](#nestedatt--secret_bindings))

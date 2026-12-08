@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MPL-2.0
 #
 # Complete DadiSpace stack: Project -> Environment -> private network ->
-# Compute instance + managed PostgreSQL + Application, all owned by one
-# Environment and sized from the regional catalogs.
+# Compute instance + managed PostgreSQL + Application built from Git, all
+# owned by one Environment and sized from the regional catalogs. Every priced
+# resource carries a server-signed price consent capped by max_monthly_eur.
 terraform {
   required_version = ">= 1.11.0"
   required_providers {
@@ -25,26 +26,46 @@ variable "region" {
   default     = "eu-central-1"
 }
 
+variable "project_name" {
+  type        = string
+  description = "Name of the Project to create."
+  default     = "shop"
+}
+
 variable "max_monthly_eur" {
   type        = string
   description = "Highest accepted published monthly price per priced resource."
   default     = "100"
 }
 
-variable "database_estimate_receipt" {
+variable "compute_class" {
   type        = string
-  description = "consent.receipt from an explicitly approved database estimate."
-  sensitive   = true
-  ephemeral   = true
-  default     = null
+  description = "Compute class: cloud or lightweight."
+  default     = "cloud"
 }
 
-variable "database_estimate_option_code" {
+variable "compute_type" {
   type        = string
-  description = "consent.option_code from the same approved estimate."
-  sensitive   = true
-  ephemeral   = true
-  default     = null
+  description = "Compute type as displayed in the catalog: c1, m1 or r1 family, e.g. m1.large."
+  default     = "m1.large"
+}
+
+variable "database_class" {
+  type        = string
+  description = "PostgreSQL class, e.g. db.t1.nano or db.m1.medium-ha (highly available)."
+  default     = "db.m1.medium-ha"
+}
+
+variable "app_size" {
+  type        = string
+  description = "Application size: t1.nano, t1.micro, c1.*, m1.* or r1.*."
+  default     = "t1.micro"
+}
+
+variable "deletion_protection" {
+  type        = bool
+  description = "Protect the instance and database from deletion."
+  default     = true
 }
 
 provider "dadispace" {
@@ -55,16 +76,15 @@ provider "dadispace" {
 # --- Project and Environment (both global) ---------------------------------
 
 resource "dadispace_project" "shop" {
-  name         = "shop"
+  name         = var.project_name
   display_name = "Shop"
 }
 
 resource "dadispace_environment" "production" {
-  project_id         = dadispace_project.shop.id
-  name               = "production"
-  type               = "production"
-  rank               = 20
-  required_approvals = 1
+  project_id = dadispace_project.shop.id
+  name       = "production"
+  type       = "production"
+  rank       = 20
 }
 
 # --- Private network --------------------------------------------------------
@@ -118,13 +138,14 @@ data "dadispace_compute_catalog" "compute" {
 locals {
   compute = jsondecode(data.dadispace_compute_catalog.compute.catalog_json)
   vm_type = one([
-    for t in local.compute.machine_types : t.code
-    if t.compute_class == "cloud" && t.display_name == "m1.large" && t.available
+    for t in local.compute.machine_types : t
+    if t.compute_class == var.compute_class && t.display_name == var.compute_type && t.available
   ])
   vm_image = [
-    for i in local.compute.images : i.uid
-    if i.compute_class == "cloud" && i.distribution == "ubuntu" && i.available
+    for i in local.compute.images : i
+    if i.compute_class == var.compute_class && i.architecture == local.vm_type.architecture && i.available
   ][0]
+  vm_disk_mib = max(coalesce(local.vm_image.default_disk_mib, 0), coalesce(local.vm_image.min_disk_mib, 0), coalesce(local.compute.constraints.root_disk_min_mib, 10240))
 }
 
 ephemeral "dadispace_estimate" "vm" {
@@ -133,8 +154,12 @@ ephemeral "dadispace_estimate" "vm" {
   space           = local.compute.pricing.space
   max_monthly_eur = var.max_monthly_eur
   items = [
-    { resource_kind = local.compute.pricing.machine_resource_kind, offering_code = local.vm_type, count = 1 },
-    { resource_kind = local.compute.pricing.root_disk_resource_kind, offering_code = local.compute.pricing.root_disk_offering_code, count = 40 },
+    { resource_kind = local.compute.pricing.machine_resource_kind, offering_code = local.vm_type.code, count = 1 },
+    {
+      resource_kind = local.compute.pricing.root_disk_resource_kind
+      offering_code = local.compute.pricing.root_disk_offering_code
+      count         = ceil(local.vm_disk_mib / local.compute.pricing.root_disk_offering_unit_mib)
+    },
   ]
 }
 
@@ -144,20 +169,20 @@ resource "dadispace_compute_instance" "web" {
   region               = var.region
   catalog_revision     = data.dadispace_compute_catalog.compute.revision
   name                 = "web-01"
-  compute_class        = "cloud"
-  machine_type         = local.vm_type
-  image_id             = local.vm_image
-  root_disk_mib        = 40 * 1024
+  compute_class        = var.compute_class
+  machine_type         = local.vm_type.code
+  image_id             = local.vm_image.uid
+  root_disk_mib        = local.vm_disk_mib
   vpc_id               = dadispace_network.main.id
   subnet_id            = dadispace_subnet.app.id
   security_group_ids   = [dadispace_security_group.web.id]
   public_ipv4          = false
   estimate_receipt     = ephemeral.dadispace_estimate.vm.receipt
   estimate_option_code = ephemeral.dadispace_estimate.vm.selected_option_code
-  deletion_protection  = true
+  deletion_protection  = var.deletion_protection
 }
 
-# --- Managed PostgreSQL, highly available class -----------------------------
+# --- Managed PostgreSQL ------------------------------------------------------
 
 data "dadispace_database_catalog" "data" {
   project_id     = dadispace_project.shop.id
@@ -166,9 +191,31 @@ data "dadispace_database_catalog" "data" {
 }
 
 locals {
-  databases = jsondecode(data.dadispace_database_catalog.data.catalog_json)
-  postgres  = one([for e in local.databases.engines : e if e.engine == "postgres"])
-  db_class  = one([for c in local.postgres.classes : c if c.code == "db.m1.medium-ha"])
+  databases   = jsondecode(data.dadispace_database_catalog.data.catalog_json)
+  postgres    = one([for e in local.databases.engines : e if e.engine == "postgres"])
+  db_class    = one([for c in local.postgres.classes : c if c.code == var.database_class])
+  db_version  = [for v in local.postgres.versions : v.version if v.status == "supported"][0]
+  db_storage  = max(coalesce(local.databases.defaults.storage_gib, 1), coalesce(local.databases.constraints.storage_min_gib, 1))
+  db_copies   = max(1, coalesce(local.db_class.storage_copies, 1))
+  db_mode     = local.db_copies > 1 ? "ha" : "single"
+  db_offering = "postgres:${local.db_class.code}"
+}
+
+ephemeral "dadispace_estimate" "db" {
+  project_id      = dadispace_project.shop.id
+  region          = var.region
+  space           = local.databases.pricing.space
+  max_monthly_eur = var.max_monthly_eur
+  items = [
+    {
+      resource_kind = local.databases.pricing.node_resource_kind, offering_code = local.db_offering, count = local.db_class.instances
+      engine        = "postgres", class_code = local.db_class.code, deployment_mode = local.db_mode, topology_role = "node"
+    },
+    {
+      resource_kind = local.databases.pricing.storage_resource_kind, offering_code = local.db_offering, count = local.db_storage * local.db_copies
+      engine        = "postgres", class_code = local.db_class.code, deployment_mode = local.db_mode, topology_role = "storage"
+    },
+  ]
 }
 
 resource "dadispace_managed_database" "orders" {
@@ -176,18 +223,18 @@ resource "dadispace_managed_database" "orders" {
   environment_id       = dadispace_environment.production.id
   region               = var.region
   catalog_revision     = data.dadispace_database_catalog.data.revision
-  estimate_receipt     = var.database_estimate_receipt
-  estimate_option_code = var.database_estimate_option_code
+  estimate_receipt     = ephemeral.dadispace_estimate.db.receipt
+  estimate_option_code = ephemeral.dadispace_estimate.db.selected_option_code
   name                 = "orders"
-  engine               = local.postgres.engine
-  version              = local.databases.defaults.version
+  engine               = "postgres"
+  version              = local.db_version
   class                = local.db_class.code
   instances            = local.db_class.instances
-  storage_gib          = local.databases.defaults.storage_gib
-  deletion_protection  = true
+  storage_gib          = local.db_storage
+  deletion_protection  = var.deletion_protection
 }
 
-# --- Application from an immutable image ------------------------------------
+# --- Application built from Git with a managed Dockerfile build -------------
 
 data "dadispace_application_catalog" "apps" {
   project_id = dadispace_project.shop.id
@@ -196,32 +243,62 @@ data "dadispace_application_catalog" "apps" {
 
 locals {
   apps        = jsondecode(data.dadispace_application_catalog.apps.catalog_json)
-  app_size    = one([for s in local.apps.sizes : s if s.code == "t1.micro"])
+  app_size    = one([for s in local.apps.sizes : s if s.code == var.app_size])
   app_profile = one([for p in local.apps.profiles : p if p.digest == local.app_size.profile_digest])
 }
 
-resource "dadispace_application" "storefront" {
-  project_id       = dadispace_project.shop.id
-  environment_id   = dadispace_environment.production.id
-  region           = var.region
-  name             = "storefront"
-  display_name     = "Storefront"
-  size_code        = local.app_size.code
-  profile_code     = local.app_profile.code
-  profile_revision = local.app_profile.revision
-  profile_digest   = local.app_profile.digest
-  source_type      = "image"
-  image            = "registry.example.com/acme/storefront"
-  digest           = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-  replicas         = 2
-  ports = [{
-    container_port = 8080
-  }]
-  environment = {
-    DATABASE_HOST = dadispace_managed_database.orders.name
-  }
+ephemeral "dadispace_estimate" "app" {
+  project_id      = dadispace_project.shop.id
+  region          = var.region
+  space           = "appspace"
+  max_monthly_eur = var.max_monthly_eur
+  items = [
+    { resource_kind = "application_cpu", offering_code = "millicore", count = ceil(local.app_size.nano_cpus_per_replica / 1000000) },
+    { resource_kind = "application_memory", offering_code = "mib", count = ceil(local.app_size.memory_bytes_per_replica / 1048576) },
+  ]
 }
 
-output "storefront_id" {
-  value = dadispace_application.storefront.id
+resource "dadispace_application" "storefront" {
+  project_id            = dadispace_project.shop.id
+  environment_id        = dadispace_environment.production.id
+  region                = var.region
+  name                  = "storefront"
+  display_name          = "Storefront"
+  size_code             = local.app_size.code
+  profile_code          = local.app_profile.code
+  profile_revision      = local.app_profile.revision
+  profile_digest        = local.app_profile.digest
+  nano_cpus             = local.app_size.nano_cpus_per_replica
+  memory_bytes          = local.app_size.memory_bytes_per_replica
+  source_type           = "git"
+  git_repo              = "https://github.com/docker/welcome-to-docker"
+  git_ref               = "main"
+  build_method          = "dockerfile"
+  replicas              = 1
+  healthcheck_type      = "http"
+  healthcheck_http_path = "/"
+  healthcheck_port      = 3000
+  ports = [{
+    name           = "http"
+    container_port = 3000
+    protocol       = "tcp"
+    scheme         = "http"
+  }]
+  environment = {
+    DATABASE_NAME = dadispace_managed_database.orders.name
+  }
+  estimate_receipt     = ephemeral.dadispace_estimate.app.receipt
+  estimate_option_code = ephemeral.dadispace_estimate.app.selected_option_code
+}
+
+output "project_id" {
+  value = dadispace_project.shop.id
+}
+
+output "statuses" {
+  value = {
+    compute_instance = dadispace_compute_instance.web.status
+    managed_database = dadispace_managed_database.orders.status
+    application      = dadispace_application.storefront.status
+  }
 }

@@ -867,6 +867,11 @@ func TestDeployApplicationUsesManagedEndpointAndIdempotencyKey(t *testing.T) {
 		if request.URL.Path != "/api/v1/workspaces/project-one/applications/app-one/deploy" {
 			t.Errorf("path = %s", request.URL.Path)
 		}
+		var deployBody map[string]any
+		_ = json.NewDecoder(request.Body).Decode(&deployBody)
+		if deployBody["estimate_receipt"] != "signed-receipt" || deployBody["estimate_option_code"] != "payg" {
+			t.Errorf("deploy did not forward estimate consent: %#v", deployBody)
+		}
 		if request.Header.Get("Idempotency-Key") != "stable-deploy-key" {
 			t.Errorf("idempotency key = %q", request.Header.Get("Idempotency-Key"))
 		}
@@ -892,6 +897,7 @@ func TestDeployApplicationUsesManagedEndpointAndIdempotencyKey(t *testing.T) {
 		"project-one",
 		"app-one",
 		"stable-deploy-key",
+		map[string]any{"estimate_receipt": "signed-receipt", "estimate_option_code": "payg"},
 	)
 	if err != nil {
 		t.Fatalf("deploy application: %v", err)

@@ -58,6 +58,7 @@ Look up an AppSpace application.
 - `profile_code` (String) AppSpace commercial profile code from `resource-limits`. Required by managed-cloud admission.
 - `profile_digest` (String) Exact digest of the selected AppSpace profile.
 - `profile_revision` (Number) Exact revision of the selected AppSpace profile.
+- `public_endpoint_mode` (String) Public endpoint type: `proxied` (behind Cloudflare, `<name>-<id>.dadispace.cloud`, the default where available) or `direct` (regional hostname; IPv6, IPv4 not guaranteed). It can change only while no endpoint is published; with published endpoints, republish them with the new mode, which gives every endpoint a new URL.
 - `region` (String)
 - `registry_id` (Number)
 - `replicas` (Number)

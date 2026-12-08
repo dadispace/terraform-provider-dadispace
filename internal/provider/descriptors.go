@@ -868,6 +868,11 @@ var loadBalancerDescriptor = resourceDescriptor{
 	},
 }
 
+const publicEndpointModeDescription = "Public endpoint type: `proxied` (behind Cloudflare, " +
+	"`<name>-<id>.dadispace.cloud`, the default where available) or `direct` (regional hostname; IPv6, IPv4 not guaranteed). " +
+	"It can change only while no endpoint is published; with published endpoints, republish them with the new mode, " +
+	"which gives every endpoint a new URL."
+
 var applicationDescriptor = resourceDescriptor{
 	TypeName: "application", Description: "A managed AppSpace application.",
 	ProjectScoped: true, DeleteAsync: true,
@@ -921,6 +926,7 @@ var applicationDescriptor = resourceDescriptor{
 		{Name: "healthcheck_timeout_seconds", Kind: intField, Optional: true},
 		{Name: "healthcheck_retries", Kind: intField, Optional: true},
 		{Name: "healthcheck_start_period_seconds", Kind: intField, Optional: true},
+		{Name: "public_endpoint_mode", Kind: stringField, Optional: true, Computed: true, Description: publicEndpointModeDescription},
 		{Name: "status", Kind: stringField, Computed: true},
 	}, workloadMetadataFields()...), estimateConsentFields()...),
 	CreatePath: pathProjectResource("/applications"),
@@ -1015,7 +1021,7 @@ func reconcileAndDeployApplication(ctx context.Context, api *configuredClient, p
 	if err := reconcileApplicationEnvironment(ctx, api, project, id, asStringMap(values["environment"]), asStringMap(values["secret_environment"]), asObjectMaps(values["secret_bindings"]), idempotencyKey); err != nil {
 		return client.Operation{}, err
 	}
-	return deployApplication(ctx, api, project, id, idempotencyKey)
+	return deployApplication(ctx, api, project, id, idempotencyKey, withEstimateConsent(map[string]any{}, values))
 }
 
 type canonicalApplicationExport struct {
@@ -1204,10 +1210,15 @@ func sortedStringKeys[T any](values map[string]T) []string {
 	return keys
 }
 
-func deployApplication(ctx context.Context, api *configuredClient, project, id, idempotencyKey string) (client.Operation, error) {
+// deployApplication starts a managed deployment. Commercial admission prices
+// every deployment, so the caller-approved estimate consent is forwarded.
+func deployApplication(ctx context.Context, api *configuredClient, project, id, idempotencyKey string, body map[string]any) (client.Operation, error) {
 	var operation client.Operation
 	resourcePath := client.ProjectPath(project) + "/applications/" + client.Escape(id) + "/deploy"
-	err := api.Do(ctx, http.MethodPost, resourcePath, map[string]any{}, idempotencyKey, &operation)
+	if body == nil {
+		body = map[string]any{}
+	}
+	err := api.Do(ctx, http.MethodPost, resourcePath, body, idempotencyKey, &operation)
 	return operation, err
 }
 

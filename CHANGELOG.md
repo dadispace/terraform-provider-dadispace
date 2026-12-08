@@ -6,6 +6,16 @@
 All user-visible provider changes are recorded here. Releases follow Semantic
 Versioning and never reuse a published tag or asset name.
 
+## 0.2.1 (2026-12-08)
+
+- `dadispace_application`: forward the caller-approved `estimate_receipt` and
+  `estimate_option_code` to the deployment request. Managed-cloud admission
+  prices every deployment, so applications created or updated without it
+  failed at deploy.
+- The complete example (`examples/complete`) is sized by variables, takes a
+  server price estimate for every priced resource, and builds its
+  Application from Git; it is applied weekly against production.
+
 ## 0.2.0 (2026-12-08)
 
 Beta. Aligns the provider with current DadiSpace concepts; see the new
