@@ -24,7 +24,7 @@ import (
 func supportsEnvironmentOwnership(name string) bool {
 	switch name {
 	case "application", "compute_instance", "kubernetes_cluster", "managed_database",
-		"block_volume", "network", "security_group":
+		"block_volume":
 		return true
 	default:
 		return false
@@ -65,11 +65,9 @@ func withEnvironmentDescriptor(descriptor resourceDescriptor) resourceDescriptor
 	return descriptor
 }
 
-var _ resource.ResourceWithModifyPlan = &managedResource{}
-
 // There is no public resource-move API. Adoption of the additive nullable field
 // must not destroy an imported workload or silently pretend to change custody.
-func (r *managedResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest,
+func (r *managedResource) modifyEnvironmentPlan(ctx context.Context, req resource.ModifyPlanRequest,
 	resp *resource.ModifyPlanResponse) {
 	if !supportsEnvironmentOwnership(r.descriptor.TypeName) || req.Plan.Raw.IsNull() {
 		return

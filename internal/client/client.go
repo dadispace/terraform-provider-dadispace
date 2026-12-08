@@ -80,7 +80,7 @@ func New(endpoint, token, defaultProject, userAgent string, timeout time.Duratio
 		UserAgent:      userAgent,
 		HTTP:           &http.Client{Timeout: timeout},
 		PollInterval:   2 * time.Second,
-		MaxRetries:     4,
+		MaxRetries:     6,
 	}, nil
 }
 
@@ -211,7 +211,8 @@ func retryableStatus(status int) bool {
 }
 
 func waitForRetry(ctx context.Context, attempt int, retryAfter string) error {
-	delay := time.Duration(1<<min(attempt, 3)) * 250 * time.Millisecond
+	// 0.5 s, 1 s, 2 s, 4 s, 8 s, 15 s: about 30 s, enough to ride out a rolling deploy.
+	delay := min(time.Duration(1<<min(attempt, 5))*500*time.Millisecond, 15*time.Second)
 	if seconds, err := strconv.Atoi(strings.TrimSpace(retryAfter)); err == nil && seconds >= 0 {
 		delay = time.Duration(seconds) * time.Second
 	}
@@ -270,7 +271,11 @@ func (c *Client) WaitOperation(ctx context.Context, project string, operation Op
 	for {
 		var current Operation
 		if err := c.Do(ctx, http.MethodGet, path, nil, "", &current); err != nil {
-			return "", err
+			// A rolling deploy can make the API briefly unavailable; keep
+			// polling the durable operation until the caller's deadline.
+			if !transientPollError(ctx, err) {
+				return "", err
+			}
 		}
 		switch strings.ToLower(current.Status) {
 		case "succeeded", "success", "completed":
@@ -293,6 +298,20 @@ func (c *Client) WaitOperation(ctx context.Context, project string, operation Op
 	}
 }
 
+// transientPollError reports whether a failed status poll should simply be
+// repeated: the retry budget of one request ran out on 429/502/503/504 or a
+// transport error while the operation deadline still allows waiting.
+func transientPollError(ctx context.Context, err error) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		return retryableStatus(apiErr.StatusCode)
+	}
+	return strings.HasPrefix(err.Error(), "call DadiSpace API:")
+}
+
 func (c *Client) WaitDeleted(ctx context.Context, path string) error {
 	for {
 		var ignored map[string]any
@@ -300,7 +319,7 @@ func (c *Client) WaitDeleted(ctx context.Context, path string) error {
 		if IsNotFound(err) {
 			return nil
 		}
-		if err != nil {
+		if err != nil && !transientPollError(ctx, err) {
 			return err
 		}
 		select {

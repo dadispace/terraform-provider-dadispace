@@ -18,6 +18,8 @@ build when a new family appears without one.
 - **Environment** (`dadispace_environment`): a global, ranked stage inside a
   Project (for example `staging`, `production`) with approval rules. Workloads
   join one at creation with `environment_id`; it is ownership, not a label.
+  Networks and security groups are Project-wide and list the Environments
+  that may use them.
 - **Region**: every workload picks its own region (`data.dadispace_regions`).
 - **Catalogs**: each Space publishes an immutable, revisioned regional catalog.
   Read it with the matching `*_catalog` data source, choose values from
@@ -48,10 +50,10 @@ State: **covered** (full create/read/update/delete/import), **partial**
 | `autoscaling_policy` | `dadispace_autoscaling_policy` | covered | Applications and instance groups. |
 | `volume` | `dadispace_block_volume` | covered | Storage classes from `data.dadispace_storage_catalog`. |
 | `backup` | `dadispace_volume_snapshot` | partial | Volume snapshots only; database backups and restores are API/dadictl operations. |
-| `network` | `dadispace_network` | covered | |
+| `network` | `dadispace_network` | covered | Project-wide: limit use with `available_to`/`available_environment_ids` (networks take no `environment_id`). |
 | `subnet` | `dadispace_subnet` | covered | |
 | `route_table` | `dadispace_route_table` | covered | |
-| `security_group` | `dadispace_security_group` | covered | Attach at creation with `security_group_ids`. |
+| `security_group` | `dadispace_security_group` | covered | Project-wide (`available_to`/`available_environment_ids`); attach at creation with `security_group_ids`. |
 | `endpoint_service` | `dadispace_endpoint_service` | covered | |
 | `private_endpoint` | `dadispace_private_endpoint` | covered | |
 | `load_balancer` | `dadispace_load_balancer` | covered | |

@@ -10,6 +10,8 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"net/http/httptest"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -319,5 +321,43 @@ func TestApplicationCreateCarriesAuthoritativeCapacityPriceProfile(t *testing.T)
 		if update[field] != values[field] {
 			t.Fatalf("update omitted authoritative price/capacity coordinate %s: %#v", field, update)
 		}
+	}
+}
+
+func TestProjectDryRunCarriesAValidIdempotencyKey(t *testing.T) {
+	var key string
+	var body map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		key = r.Header.Get("Idempotency-Key")
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		_, _ = w.Write([]byte(`{"success":true,"data":{"plan":{}}}`))
+	}))
+	t.Cleanup(server.Close)
+	api, err := client.New(server.URL, "token", "", "test", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := planProjectBootstrap(context.Background(), &configuredClient{Client: api}, map[string]any{"manifest": "kind: Project", "_organization_id": "org-1"}); err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`^[A-Za-z0-9._:-]{8,128}$`).MatchString(key) || body["dry_run"] != true {
+		t.Fatalf("dry run key=%q body=%#v", key, body)
+	}
+	if key != projectPlanKey("kind: Project") || key == projectPlanKey("kind: Other") {
+		t.Fatal("dry-run key must be deterministic per manifest")
+	}
+}
+
+func TestApplicationExportAcceptsDocumentAndProjectBundle(t *testing.T) {
+	single := "apiVersion: cloud.dadispace.com/v1\nkind: Application\nmetadata:\n  name: storefront\nspec:\n  image: registry.example/app\n"
+	bundle := "apiVersion: cloud.dadispace.com/v1\nkind: Project\nmetadata:\n  name: exported-resources\nspec:\n  resources:\n    - apiVersion: cloud.dadispace.com/v1\n      kind: Secret\n      metadata:\n        name: storefront\n    - apiVersion: cloud.dadispace.com/v1\n      kind: Application\n      metadata:\n        name: storefront\n      spec:\n        image: registry.example/app\n        env:\n          A: b\n"
+	for name, encoded := range map[string]string{"document": single, "bundle": bundle} {
+		document, err := applicationFromExport(encoded, "storefront")
+		if err != nil || document.Kind != "Application" || document.Spec.Image != "registry.example/app" {
+			t.Fatalf("%s: %#v %v", name, document, err)
+		}
+	}
+	if _, err := applicationFromExport(strings.Replace(bundle, "kind: Application", "kind: Function", 1), "storefront"); err == nil {
+		t.Fatal("bundle without the Application was accepted")
 	}
 }

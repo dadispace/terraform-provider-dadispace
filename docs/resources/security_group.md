@@ -24,14 +24,17 @@ data "dadispace_network_catalog" "selected" {
   region     = var.region
 }
 
+# Security groups are Project-wide; available_environment_ids limits which
+# Environments may use them.
 resource "dadispace_security_group" "web" {
-  project_id       = var.project_id
-  environment_id   = dadispace_environment.production.id
-  region           = var.region
-  catalog_revision = data.dadispace_network_catalog.selected.revision
-  name             = "web-tier"
-  display_name     = "Web tier"
-  description      = "Public HTTPS only"
+  project_id                = var.project_id
+  available_to              = "selected"
+  available_environment_ids = [dadispace_environment.production.id]
+  region                    = var.region
+  catalog_revision          = data.dadispace_network_catalog.selected.revision
+  name                      = "web-tier"
+  display_name              = "Web tier"
+  description               = "Public HTTPS only"
 
   rules = [{
     id        = "public-https"
@@ -60,10 +63,12 @@ resource "dadispace_security_group" "web" {
 
 ### Optional
 
+- `available_environment_ids` (Set of String) Environment UIDs allowed when `available_to` is `selected`. Changed in place.
+- `available_to` (String) Which Project Environments may use this security group: `all` (default) or `selected`.
 - `deletion_protection` (Boolean) Prevent deletion until explicitly disabled.
 - `description` (String)
 - `display_name` (String)
-- `environment_id` (String) Project-global Environment UID assigned at creation, independent of region. Omission preserves existing ownership. Changing ownership is not supported and never automatically replaces the resource.
+- `environment_id` (String) Not supported: security groups are Project-wide. Use `available_to` and `available_environment_ids`. Kept for state compatibility; must be empty.
 - `labels` (Map of String) Customer labels used for ownership, automation, policy, cost allocation, and search.
 - `project_id` (String) Project ID or UID. Defaults to the provider's `default_project`.
 - `rules` (Attributes List) Complete ordered firewall rule set. Each rule selects exactly one CIDR or source security group. (see [below for nested schema](#nestedatt--rules))

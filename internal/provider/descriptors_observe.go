@@ -64,7 +64,7 @@ var observeDashboardDescriptor = resourceDescriptor{
 		}
 		version, ok := values["version"]
 		if !ok || version == nil {
-			return nil, errors.New("Observe dashboard refresh did not return the authoritative version")
+			return nil, errors.New("observe dashboard refresh did not return the authoritative version")
 		}
 		body["expected_version"] = version
 		return body, nil

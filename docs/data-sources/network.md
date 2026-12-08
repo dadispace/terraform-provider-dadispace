@@ -26,11 +26,13 @@ Look up a NetworkSpace network.
 ### Read-Only
 
 - `address_allocation` (String) Canonical allocation mode: `automatic` (the default) or `custom`.
+- `available_environment_ids` (Set of String) Environment UIDs allowed when `available_to` is `selected`. Changed in place.
+- `available_to` (String) Which Project Environments may use this network: `all` (default) or `selected`.
 - `catalog_revision` (String) Immutable revision returned by the authoritative regional provisioning catalog.
 - `deletion_protection` (Boolean) Prevent deletion until explicitly disabled.
 - `desired_generation` (Number)
 - `display_name` (String)
-- `environment_id` (String) Project-global Environment UID assigned at creation, independent of region. Omission preserves existing ownership. Changing ownership is not supported and never automatically replaces the resource.
+- `environment_id` (String) Not supported: networks are Project-wide. Use `available_to` and `available_environment_ids`. Kept for state compatibility; must be empty.
 - `failure_code` (String)
 - `failure_message` (String)
 - `internal` (Boolean)

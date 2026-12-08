@@ -57,6 +57,7 @@ ephemeral "dadispace_estimate" "web" {
   region          = var.region
   space           = local.compute.pricing.space
   max_monthly_eur = "80"
+  option_code     = "payg" # on demand; "reserved" uses a reservation
   items = [
     { resource_kind = local.compute.pricing.machine_resource_kind, offering_code = local.cloud_type, count = 1 },
     { resource_kind = local.compute.pricing.root_disk_resource_kind, offering_code = local.compute.pricing.root_disk_offering_code, count = 40 },
@@ -89,6 +90,7 @@ ephemeral "dadispace_estimate" "worker" {
   region          = var.region
   space           = local.compute.pricing.space
   max_monthly_eur = "20"
+  option_code     = "payg"
   items = [
     { resource_kind = local.compute.pricing.machine_resource_kind, offering_code = local.lightweight_type, count = 1 },
     { resource_kind = local.compute.pricing.root_disk_resource_kind, offering_code = local.compute.pricing.root_disk_offering_code, count = 20 },

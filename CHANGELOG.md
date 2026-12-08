@@ -6,6 +6,30 @@
 All user-visible provider changes are recorded here. Releases follow Semantic
 Versioning and never reuse a published tag or asset name.
 
+## 0.2.2 (2026-12-08)
+
+- `dadispace_project`: the create-time dry run sends a manifest-derived
+  `Idempotency-Key`; the API rejected the key-less dry run, so no Project
+  could be created with the provider.
+- `dadispace_project` and the complete example set `initial_network_region`
+  for the default network foundation.
+- `dadispace_network` and `dadispace_security_group`: add `available_to` and
+  `available_environment_ids` (updated in place). Both are Project-wide; a
+  non-empty `environment_id`, which the API always rejected, now fails early.
+- A newer regional `catalog_revision` alone no longer plans an in-place
+  update: the revision is the precondition of a mutation, not desired state.
+  Instances otherwise drifted (and attempted a capacity update) on every plan
+  after creation.
+- Ride out a rolling API deploy: retry-safe requests back off for about 30 s
+  on 429/502/503/504, and operation and deletion polling keep waiting
+  through transient outages until the operation timeout.
+- `dadispace_application`: read the canonical state from the current export
+  format (a Project bundle); refresh and destroy failed after creation.
+- Examples pin `option_code` on `dadispace_estimate`: when a price has several
+  commercial options (`payg`, `reserved`) the estimate needs an explicit choice.
+- The complete example selects the smallest available sizes when its size
+  variables are empty, and is applied weekly against production.
+
 ## 0.2.1 (2026-12-08)
 
 - `dadispace_application`: forward the caller-approved `estimate_receipt` and

@@ -61,7 +61,7 @@ func databaseCreateBody(values map[string]any) (map[string]any, error) {
 // A server or intermediary may echo request text in an error. Do not let an
 // opaque signed receipt escape through Terraform diagnostics, including errors
 // from the operation or governance follow-up paths.
-func redactDatabaseConsentDiagnostics(descriptor resourceDescriptor, values map[string]any, diagnostics *diag.Diagnostics) {
+func redactEstimateConsentDiagnostics(values map[string]any, diagnostics *diag.Diagnostics) {
 	// Any resource that accepts an estimate receipt (databases, applications)
 	// redacts it the same way.
 	receipt := asString(values["estimate_receipt"])

@@ -282,7 +282,7 @@ func TestDomainDescriptorUsesVersionedCustomerCRUD(t *testing.T) {
 	requests := make(chan string, 8)
 	deleted := false
 	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
-		defer request.Body.Close()
+		defer func() { _ = request.Body.Close() }()
 		requests <- request.Method + " " + request.URL.Path
 		response.Header().Set("Content-Type", "application/json")
 		writeDomain := func(name, tls string, wildcard bool) {
@@ -685,7 +685,7 @@ func TestNetworkPolicyDescriptorsUseVersionedCustomerAPI(t *testing.T) {
 	requests := make(chan string, 12)
 	securityDeleted := false
 	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
-		defer request.Body.Close()
+		defer func() { _ = request.Body.Close() }()
 		requests <- request.Method + " " + request.URL.Path
 		response.Header().Set("Content-Type", "application/json")
 		decodeBody := func() map[string]any {

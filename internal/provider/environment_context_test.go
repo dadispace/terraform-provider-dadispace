@@ -7,6 +7,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/dadispace/terraform-provider-dadispace/internal/client"
@@ -62,8 +63,29 @@ func TestEnvironmentOwnershipOnlyExtendsPublishedCreateContracts(t *testing.T) {
 			t.Fatal("legacy omission gained ownership")
 		}
 	}
-	if count != 7 {
+	// Networks and security groups are Project-wide (the API rejects
+	// environment_id); they list allowed Environments instead.
+	if count != 5 {
 		t.Fatalf("unexpected Environment create scope: %d", count)
+	}
+}
+
+func TestProjectWideResourcesRejectEnvironmentOwnershipAndCarryAvailability(t *testing.T) {
+	for _, descriptor := range []resourceDescriptor{networkDescriptor, securityGroupDescriptor} {
+		err := descriptor.ValidateConfig(map[string]any{"name": "main", "region": "eu-central-1", "environment_id": "env-one"})
+		if err == nil || !strings.Contains(err.Error(), "available_environment_ids") {
+			t.Fatalf("%s environment_id accepted: %v", descriptor.TypeName, err)
+		}
+		if err := descriptor.ValidateConfig(map[string]any{"name": "main", "region": "eu-central-1", "available_to": "selected"}); err == nil {
+			t.Fatalf("%s selected availability without Environments accepted", descriptor.TypeName)
+		}
+		body, _ := descriptor.CreateBody(map[string]any{"name": "main", "region": "eu-central-1", "available_to": "selected", "available_environment_ids": []string{"env-one"}})
+		if body["available_to"] != "selected" || body["environment_id"] != nil {
+			t.Fatalf("%s create body = %#v", descriptor.TypeName, body)
+		}
+		if descriptor.AdditionalUpdate == nil {
+			t.Fatalf("%s availability is not updated in place", descriptor.TypeName)
+		}
 	}
 }
 

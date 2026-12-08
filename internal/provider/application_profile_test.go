@@ -47,7 +47,7 @@ func TestApplicationCreateCarriesProfileSizeAndEstimate(t *testing.T) {
 func TestEstimateReceiptRedactedForApplications(t *testing.T) {
 	diagnostics := diag.Diagnostics{}
 	diagnostics.AddError("create failed", "rejected receipt secret-receipt-value")
-	redactDatabaseConsentDiagnostics(applicationDescriptor, map[string]any{"estimate_receipt": "secret-receipt-value"}, &diagnostics)
+	redactEstimateConsentDiagnostics(map[string]any{"estimate_receipt": "secret-receipt-value"}, &diagnostics)
 	if detail := diagnostics[0].Detail(); detail != "rejected receipt [redacted]" {
 		t.Fatalf("receipt leaked: %q", detail)
 	}

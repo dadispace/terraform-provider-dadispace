@@ -162,3 +162,40 @@ func TestNewRejectsInvalidConfiguration(t *testing.T) {
 		})
 	}
 }
+
+func TestWaitOperationOutlastsATransientOutage(t *testing.T) {
+	t.Parallel()
+	var reads atomic.Int32
+	api := testClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Ten consecutive 503s; each poll is a single request here.
+		if reads.Add(1) <= 10 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte("<html>503 Service Unavailable</html>"))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"id": "operation-1", "status": "succeeded", "resource_id": "resource-1"}})
+	}))
+	api.PollInterval, api.MaxRetries = time.Millisecond, 0
+	id, err := api.WaitOperation(context.Background(), "project-1", Operation{ID: "operation-1"})
+	if err != nil || id != "resource-1" {
+		t.Fatalf("wait did not survive a transient outage: %q %v", id, err)
+	}
+}
+
+func TestWaitOperationStopsOnPermanentErrorAndDeadline(t *testing.T) {
+	t.Parallel()
+	api := testClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = w.Write([]byte(`{"error":{"code":"FORBIDDEN","message":"denied"}}`))
+	}))
+	if _, err := api.WaitOperation(context.Background(), "project-1", Operation{ID: "operation-1"}); err == nil {
+		t.Fatal("permanent error was retried")
+	}
+	down := testClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusServiceUnavailable) }))
+	down.PollInterval, down.MaxRetries = time.Millisecond, 0
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	if _, err := down.WaitOperation(ctx, "project-1", Operation{ID: "operation-1"}); err == nil {
+		t.Fatal("outage longer than the deadline did not fail")
+	}
+}

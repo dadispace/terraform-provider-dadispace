@@ -5,6 +5,8 @@ package provider
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
@@ -269,12 +271,19 @@ func projectBootstrapBody(values map[string]any, deleting bool) map[string]any {
 	return map[string]any{"manifest": manifest, "dry_run": false, "delete": deleting, "_organization_id": asString(values["organization_id"])}
 }
 
+func projectPlanKey(manifest any) string {
+	digest := sha256.Sum256([]byte(asString(manifest)))
+	return "tf-project-plan-" + hex.EncodeToString(digest[:16])
+}
+
 func planProjectBootstrap(ctx context.Context, api *configuredClient, body map[string]any) (map[string]any, error) {
 	organization := asString(body["_organization_id"])
 	delete(body, "_organization_id")
 	planned := map[string]any{"manifest": body["manifest"], "dry_run": true, "delete": body["delete"]}
 	var plan map[string]any
-	if err := api.Do(ctx, http.MethodPost, projectBootstrapPath(organization), planned, "", &plan); err != nil {
+	// The API validates Idempotency-Key on every request to this endpoint and
+	// ignores it for dry runs; a manifest-derived key keeps the plan replay-safe.
+	if err := api.Do(ctx, http.MethodPost, projectBootstrapPath(organization), planned, projectPlanKey(body["manifest"]), &plan); err != nil {
 		return nil, fmt.Errorf("plan canonical Project manifest: %w", err)
 	}
 	return body, nil
@@ -522,7 +531,7 @@ var volumeSnapshotDescriptor = resourceDescriptor{
 	},
 }
 
-var networkDescriptor = resourceDescriptor{
+var networkDescriptor = withProjectWideAvailability(resourceDescriptor{
 	TypeName: "network", Description: "A provider-neutral NetworkSpace virtual network.",
 	ProjectScoped: true, Async: true, DeleteAsync: true,
 	Fields: withLifecycle(append([]field{
@@ -565,7 +574,7 @@ var networkDescriptor = resourceDescriptor{
 		}
 		return data
 	},
-}
+}, "/network/networks")
 
 var subnetDescriptor = resourceDescriptor{
 	TypeName: "subnet", Description: "A NetworkSpace IPv4 subnet inside one regional virtual network.",
@@ -602,7 +611,7 @@ var subnetDescriptor = resourceDescriptor{
 	},
 }
 
-var securityGroupDescriptor = resourceDescriptor{
+var securityGroupDescriptor = withProjectWideAvailability(resourceDescriptor{
 	TypeName: "security_group", Description: "A stateful NetworkSpace firewall policy reusable by applications and virtual machines.",
 	ProjectScoped: true, Async: true, DeleteAsync: true,
 	Fields: withLifecycle([]field{
@@ -639,7 +648,7 @@ var securityGroupDescriptor = resourceDescriptor{
 	UpdateBody: func(values map[string]any) (map[string]any, error) {
 		return bodyOnly(values, "name", "display_name", "description", "region", "catalog_revision", "rules", "labels", "deletion_protection")
 	},
-}
+}, "/network/security-groups")
 
 var routeTableDescriptor = resourceDescriptor{
 	TypeName: "route_table", Description: "A provider-neutral NetworkSpace route table with explicit subnet associations.",
@@ -1045,15 +1054,42 @@ type canonicalApplicationDocument struct {
 	} `yaml:"spec"`
 }
 
+// applicationFromExport accepts both export shapes: a single Application
+// document, or a Project bundle (kind Project, spec.resources) that contains it.
+func applicationFromExport(encoded, name string) (canonicalApplicationDocument, error) {
+	var bundle struct {
+		Kind string `yaml:"kind"`
+		Spec struct {
+			Resources []canonicalApplicationDocument `yaml:"resources"`
+		} `yaml:"spec"`
+	}
+	if err := yaml.Unmarshal([]byte(encoded), &bundle); err != nil {
+		return canonicalApplicationDocument{}, fmt.Errorf("decode canonical application export: %w", err)
+	}
+	if bundle.Kind == "Project" {
+		for _, resource := range bundle.Spec.Resources {
+			if resource.Kind == "Application" && resource.Metadata.Name == name {
+				return resource, nil
+			}
+		}
+		return canonicalApplicationDocument{}, fmt.Errorf("canonical application export bundle does not contain Application/%s", name)
+	}
+	var document canonicalApplicationDocument
+	if err := yaml.Unmarshal([]byte(encoded), &document); err != nil {
+		return canonicalApplicationDocument{}, fmt.Errorf("decode canonical application export: %w", err)
+	}
+	return document, nil
+}
+
 func readCanonicalApplication(ctx context.Context, api *configuredClient, project, name string) (canonicalApplicationDocument, error) {
 	var exported canonicalApplicationExport
 	resourcePath := client.ProjectPath(project) + "/apply/export?kind=Application&name=" + url.QueryEscape(name) + "&mode=current"
 	if err := api.Do(ctx, http.MethodGet, resourcePath, nil, "", &exported); err != nil {
 		return canonicalApplicationDocument{}, fmt.Errorf("read canonical application export: %w", err)
 	}
-	var document canonicalApplicationDocument
-	if err := yaml.Unmarshal([]byte(exported.YAML), &document); err != nil {
-		return canonicalApplicationDocument{}, fmt.Errorf("decode canonical application export: %w", err)
+	document, err := applicationFromExport(exported.YAML, name)
+	if err != nil {
+		return canonicalApplicationDocument{}, err
 	}
 	if document.Kind != "Application" || document.Metadata.Name != name {
 		return canonicalApplicationDocument{}, fmt.Errorf("canonical application export returned %s/%s, want Application/%s", document.Kind, document.Metadata.Name, name)

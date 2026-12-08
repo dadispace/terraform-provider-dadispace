@@ -17,6 +17,9 @@ A customer-owned DadiSpace Project and isolation boundary.
 resource "dadispace_project" "shop" {
   name         = "shop"
   display_name = "Shop"
+  # A new Project prepares its network foundation in one initial region.
+  create_default_network = true
+  initial_network_region = "eu-central-1"
 }
 
 resource "dadispace_environment" "staging" {

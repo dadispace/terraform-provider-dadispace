@@ -24,15 +24,18 @@ data "dadispace_network_catalog" "selected" {
   region     = var.region
 }
 
+# Networks are Project-wide; available_environment_ids limits which
+# Environments may place workloads on them.
 resource "dadispace_network" "main" {
-  project_id         = var.project_id
-  environment_id     = dadispace_environment.production.id
-  region             = var.region
-  catalog_revision   = data.dadispace_network_catalog.selected.revision
-  name               = "main"
-  display_name       = "Main private network"
-  address_allocation = "automatic"
-  internal           = true
+  project_id                = var.project_id
+  available_to              = "selected"
+  available_environment_ids = [dadispace_environment.production.id]
+  region                    = var.region
+  catalog_revision          = data.dadispace_network_catalog.selected.revision
+  name                      = "main"
+  display_name              = "Main private network"
+  address_allocation        = "automatic"
+  internal                  = true
   labels = {
     team = "platform"
   }
@@ -52,9 +55,11 @@ resource "dadispace_network" "main" {
 ### Optional
 
 - `address_allocation` (String) Canonical allocation mode: `automatic` (the default) or `custom`.
+- `available_environment_ids` (Set of String) Environment UIDs allowed when `available_to` is `selected`. Changed in place.
+- `available_to` (String) Which Project Environments may use this network: `all` (default) or `selected`.
 - `deletion_protection` (Boolean) Prevent deletion until explicitly disabled.
 - `display_name` (String)
-- `environment_id` (String) Project-global Environment UID assigned at creation, independent of region. Omission preserves existing ownership. Changing ownership is not supported and never automatically replaces the resource.
+- `environment_id` (String) Not supported: networks are Project-wide. Use `available_to` and `available_environment_ids`. Kept for state compatibility; must be empty.
 - `internal` (Boolean)
 - `ipv4_cidr` (String)
 - `labels` (Map of String) Customer labels used for ownership, automation, policy, cost allocation, and search.

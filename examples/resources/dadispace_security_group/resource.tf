@@ -9,14 +9,17 @@ data "dadispace_network_catalog" "selected" {
   region     = var.region
 }
 
+# Security groups are Project-wide; available_environment_ids limits which
+# Environments may use them.
 resource "dadispace_security_group" "web" {
-  project_id       = var.project_id
-  environment_id   = dadispace_environment.production.id
-  region           = var.region
-  catalog_revision = data.dadispace_network_catalog.selected.revision
-  name             = "web-tier"
-  display_name     = "Web tier"
-  description      = "Public HTTPS only"
+  project_id                = var.project_id
+  available_to              = "selected"
+  available_environment_ids = [dadispace_environment.production.id]
+  region                    = var.region
+  catalog_revision          = data.dadispace_network_catalog.selected.revision
+  name                      = "web-tier"
+  display_name              = "Web tier"
+  description               = "Public HTTPS only"
 
   rules = [{
     id        = "public-https"

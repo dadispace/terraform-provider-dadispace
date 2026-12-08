@@ -201,7 +201,7 @@ func (r *managedResource) Create(ctx context.Context, req resource.CreateRequest
 	ctx = operationCtx
 	values := readPlan(ctx, req.Plan, r.descriptor.Fields, &resp.Diagnostics)
 	readWriteOnlyConfig(ctx, req.Config, r.descriptor.Fields, values, &resp.Diagnostics)
-	defer redactDatabaseConsentDiagnostics(r.descriptor, values, &resp.Diagnostics)
+	defer redactEstimateConsentDiagnostics(values, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
